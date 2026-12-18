@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Summary of retrieval and error metrics for Naive RAG.}
+\label{tab:error_category_summary}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Group & N & Total \% & Execution accuracy & Retrieval success & MRR \\
+\midrule
+Total & 1,810 & 100.00\% & 73.04\% & 87.46\% & 0.838 \\
+No error & 1,322 & 73.04\% & 100.00\% & 100.00\% & 0.895 \\
+Cross-DB mixing error & 23 & 1.27\% & 0.00\% & 26.09\% & 0.596 \\
+Retrieval error & 210 & 11.60\% & 0.00\% & 0.00\% & 0.528 \\
+Retrieval-generation error & 20 & 1.10\% & 0.00\% & 100.00\% & 0.441 \\
+Schema resolution error & 33 & 1.82\% & 0.00\% & 100.00\% & 0.610 \\
+Semantic error & 200 & 11.05\% & 0.00\% & 100.00\% & 0.894 \\
+Syntax error & 2 & 0.11\% & 0.00\% & 100.00\% & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

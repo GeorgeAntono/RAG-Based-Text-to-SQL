@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{MRR by retrieval method and initial SQL outcome, pooled across DEV and TEST. Ranks come from the full retrieval lists. The table uses the SQL error taxonomy of Shen et al. and includes retrieval-generation errors for comparison.}
+\label{tab:mrr-error-comparison-by-method}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & Correct & Syntax er. & Schema er. & \shortstack{Retrieval-\\generation er.} & \shortstack{Convention\\er.} & Semantic er. \\
+\midrule
+Naive RAG & \shortstack{0.895 \\ (n=1322)} & \shortstack{1.000 \\ (n=2)} & \shortstack{0.610 \\ (n=33)} & \shortstack{0.441 \\ (n=20)} & \shortstack{1.000 \\ (n=2)} & \shortstack{0.893 \\ (n=198)} \\
+DOCRAG & \shortstack{0.928 \\ (n=1478)} & \shortstack{0.500 \\ (n=1)} & \shortstack{0.583 \\ (n=6)} & \shortstack{0.505 \\ (n=35)} & \shortstack{1.000 \\ (n=4)} & \shortstack{0.930 \\ (n=263)} \\
+DOCRAG Context-L. & \shortstack{0.877 \\ (n=1502)} & \shortstack{0.394 \\ (n=4)} & \shortstack{0.708 \\ (n=4)} & \shortstack{0.225 \\ (n=40)} & \shortstack{1.000 \\ (n=4)} & \shortstack{0.873 \\ (n=266)} \\
+DOCRAG Entity-L. & \shortstack{0.863 \\ (n=1511)} & \shortstack{0.500 \\ (n=1)} & \shortstack{0.557 \\ (n=5)} & \shortstack{0.285 \\ (n=39)} & \shortstack{1.000 \\ (n=4)} & \shortstack{0.859 \\ (n=261)} \\
+DOCRAG Both-L. & \shortstack{0.882 \\ (n=1517)} & \shortstack{1.000 \\ (n=1)} & \shortstack{0.875 \\ (n=4)} & \shortstack{0.299 \\ (n=38)} & \shortstack{1.000 \\ (n=3)} & \shortstack{0.841 \\ (n=271)} \\
+Entity-L. RAG Fusion & \shortstack{0.866 \\ (n=1530)} & \shortstack{1.000 \\ (n=1)} & \shortstack{- \\ (n=0)} & \shortstack{0.454 \\ (n=53)} & \shortstack{1.000 \\ (n=3)} & \shortstack{0.852 \\ (n=258)} \\
+\bottomrule
+\end{tabular}
+\end{table}

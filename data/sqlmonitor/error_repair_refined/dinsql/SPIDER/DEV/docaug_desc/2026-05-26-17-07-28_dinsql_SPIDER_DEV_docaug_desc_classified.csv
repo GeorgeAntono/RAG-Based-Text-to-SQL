@@ -1,0 +1,844 @@
+idx,question,db_id,dataset,split,rag_type,method,reference_sql,initial_sql,initial_error,repaired_sql,repair_error,correct_after,top_databases,initial_retrieval_success,initial_predicted_db,initial_error_bucket,initial_classified_gold_pairs,initial_classified_retrieval_pairs,repaired_retrieval_success,repaired_predicted_db,repaired_error_bucket,repaired_classified_gold_pairs,repaired_classified_retrieval_pairs,initial_error_evidence,repaired_error_evidence
+12,List all song names by singers above the average age.,concert_singer,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT song_name FROM singer WHERE age  >  (SELECT avg(age) FROM singer),"SELECT
+  T2.Title
+FROM singer AS T1
+INNER JOIN song AS T2
+  ON T1.Singer_ID = T2.Singer_ID
+WHERE
+  (
+    STRFTIME('%Y', 'now') - T1.Birth_Year
+  ) > (
+    SELECT
+      AVG(STRFTIME('%Y', 'now') - Birth_Year)
+    FROM singer
+    WHERE
+      Birth_Year IS NOT NULL
+  ) AND T1.Birth_Year IS NOT NULL;",no such table: song,"SELECT
+  T2.Title
+FROM singer AS T1
+INNER JOIN song AS T2
+  ON T1.Singer_ID = T2.Singer_ID
+WHERE
+  (
+    STRFTIME('%Y', 'now') - T1.Birth_Year
+  ) > (
+    SELECT
+      AVG(STRFTIME('%Y', 'now') - Birth_Year)
+    FROM singer
+    WHERE
+      Birth_Year IS NOT NULL
+  ) AND T1.Birth_Year IS NOT NULL;",no such table: song,0,"['singer', 'concert_singer', 'orchestra']",True,singer,retrieval_generation_error,"{('concert_singer', 'singer')}","{'orchestra', 'singer', 'concert_singer'}",True,singer,retrieval_generation_error,"{('concert_singer', 'singer')}","{'orchestra', 'singer', 'concert_singer'}",,
+39,what is the name and nation of the singer who have a song having 'Hey' in its name?,concert_singer,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT name ,  country FROM singer WHERE song_name LIKE '%Hey%'","SELECT
+  T1.Name,
+  T1.Citizenship
+FROM singer AS T1
+INNER JOIN song AS T2
+  ON T1.Singer_ID = T2.Singer_ID
+WHERE
+  T2.Title LIKE '%Hey%';",no such table: song,"SELECT
+  T1.Name,
+  T1.Citizenship
+FROM singer AS T1
+INNER JOIN song AS T2
+  ON T1.Singer_ID = T2.Singer_ID
+WHERE
+  T2.Title LIKE '%Hey%';",no such table: song,0,"['singer', 'concert_singer', 'orchestra', 'world_1']",True,singer,retrieval_generation_error,"{('concert_singer', 'singer')}","{'orchestra', 'singer', 'world_1', 'concert_singer'}",True,singer,retrieval_generation_error,"{('concert_singer', 'singer')}","{'orchestra', 'singer', 'world_1', 'concert_singer'}",,
+87,How many continents are there?,car_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(*) FROM CONTINENTS;,"SELECT
+  COUNT(DISTINCT Continent)
+FROM country;",no such table: country,"SELECT
+  COUNT(DISTINCT Continent)
+FROM country;",no such table: country,0,"['world_1', 'car_1', 'orchestra', 'voter_1']",True,world_1,retrieval_generation_error,"{('car_1', 'continents')}","{'voter_1', 'orchestra', 'world_1', 'car_1'}",True,world_1,retrieval_generation_error,"{('car_1', 'continents')}","{'voter_1', 'orchestra', 'world_1', 'car_1'}",,
+91,How many countries are listed?,car_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(*) FROM COUNTRIES;,"SELECT
+  COUNT(Code)
+FROM country;",no such table: country,"SELECT
+  COUNT(Code)
+FROM country;",no such table: country,0,"['world_1', 'car_1', 'voter_1']",True,world_1,retrieval_generation_error,"{('car_1', 'countries')}","{'voter_1', 'world_1', 'car_1'}",True,world_1,retrieval_generation_error,"{('car_1', 'countries')}","{'voter_1', 'world_1', 'car_1'}",,
+92,How many countries exist?,car_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(*) FROM COUNTRIES;,"SELECT
+  COUNT(Name)
+FROM country;",no such table: country,"SELECT
+  COUNT(Name)
+FROM country;",no such table: country,0,"['world_1', 'car_1', 'voter_1']",True,world_1,retrieval_generation_error,"{('car_1', 'countries')}","{'voter_1', 'world_1', 'car_1'}",True,world_1,retrieval_generation_error,"{('car_1', 'countries')}","{'voter_1', 'world_1', 'car_1'}",,
+430,How many players are there?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(*) FROM players,"SELECT
+  COUNT(*)
+FROM poker_player;",no such table: poker_player,"SELECT
+  COUNT(*)
+FROM poker_player;",no such table: poker_player,0,"['poker_player', 'voter_1', 'wta_1', 'battle_death', 'orchestra', 'world_1']",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'voter_1', 'orchestra', 'world_1', 'battle_death', 'wta_1'}",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'voter_1', 'orchestra', 'world_1', 'battle_death', 'wta_1'}",,
+432,Count the number of matches.,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(*) FROM matches,"SELECT
+  COUNT(*)
+FROM battle;",no such table: battle,"SELECT
+  COUNT(*)
+FROM battle;",no such table: battle,0,"['voter_1', 'battle_death', 'poker_player', 'course_teach', 'pets_1']",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'poker_player', 'voter_1', 'course_teach', 'battle_death', 'pets_1'}",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'poker_player', 'voter_1', 'course_teach', 'battle_death', 'pets_1'}",,
+442,How many distinct countries do players come from?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(DISTINCT country_code) FROM players,SELECT COUNT(DISTINCT Nationality) FROM people;,no such table: people,SELECT COUNT(DISTINCT Nationality) FROM people;,no such table: people,0,"['poker_player', 'world_1', 'wta_1', 'orchestra', 'concert_singer']",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'orchestra', 'world_1', 'wta_1', 'concert_singer'}",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'orchestra', 'world_1', 'wta_1', 'concert_singer'}",,
+443,Find the number of distinct name of losers.,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(DISTINCT loser_name) FROM matches,"SELECT
+  COUNT(DISTINCT T2.commander_name)
+FROM (
+  SELECT
+    T1.latin_commander AS commander_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Bulgarian victory' AND T1.latin_commander IS NOT NULL AND T1.latin_commander != 'Unknown'
+  UNION ALL
+  SELECT
+    T1.bulgarian_commander AS commander_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Latin victory' AND T1.bulgarian_commander IS NOT NULL AND T1.bulgarian_commander != 'Unknown'
+) AS T2;",no such table: battle,"SELECT
+  COUNT(DISTINCT T2.commander_name)
+FROM (
+  SELECT
+    T1.latin_commander AS commander_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Bulgarian victory' AND T1.latin_commander IS NOT NULL AND T1.latin_commander != 'Unknown'
+  UNION ALL
+  SELECT
+    T1.bulgarian_commander AS commander_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Latin victory' AND T1.bulgarian_commander IS NOT NULL AND T1.bulgarian_commander != 'Unknown'
+) AS T2;",no such table: battle,0,"['battle_death', 'poker_player', 'voter_1']",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'battle_death', 'poker_player', 'voter_1'}",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'battle_death', 'poker_player', 'voter_1'}",,
+444,How many different loser names are there?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(DISTINCT loser_name) FROM matches,"SELECT
+  COUNT(DISTINCT T2.loser_name)
+FROM (
+  SELECT
+    T1.latin_commander AS loser_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Bulgarian victory' AND T1.latin_commander IS NOT NULL AND T1.latin_commander != 'Unknown'
+  UNION ALL
+  SELECT
+    T1.bulgarian_commander AS loser_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Latin victory' AND T1.bulgarian_commander IS NOT NULL AND T1.bulgarian_commander != 'Unknown'
+) AS T2;",no such table: battle,"SELECT
+  COUNT(DISTINCT T2.loser_name)
+FROM (
+  SELECT
+    T1.latin_commander AS loser_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Bulgarian victory' AND T1.latin_commander IS NOT NULL AND T1.latin_commander != 'Unknown'
+  UNION ALL
+  SELECT
+    T1.bulgarian_commander AS loser_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Latin victory' AND T1.bulgarian_commander IS NOT NULL AND T1.bulgarian_commander != 'Unknown'
+) AS T2;",no such table: battle,0,"['poker_player', 'voter_1', 'battle_death', 'pets_1']",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'voter_1', 'poker_player', 'battle_death', 'pets_1'}",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'voter_1', 'poker_player', 'battle_death', 'pets_1'}",,
+473,find the number of players for each country.,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT count(*) ,  country_code FROM players GROUP BY country_code","SELECT
+  T2.Nationality,
+  COUNT(T1.Poker_Player_ID)
+FROM poker_player AS T1
+INNER JOIN people AS T2
+  ON T1.People_ID = T2.People_ID
+GROUP BY
+  T2.Nationality;",no such table: poker_player,"SELECT
+  T2.Nationality,
+  COUNT(T1.Poker_Player_ID)
+FROM poker_player AS T1
+INNER JOIN people AS T2
+  ON T1.People_ID = T2.People_ID
+GROUP BY
+  T2.Nationality;",no such table: poker_player,0,"['world_1', 'poker_player', 'wta_1']",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'wta_1', 'world_1'}",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'wta_1', 'world_1'}",,
+474,How many players are from each country?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT count(*) ,  country_code FROM players GROUP BY country_code","SELECT
+  T1.Nationality,
+  COUNT(T2.Poker_Player_ID)
+FROM people AS T1
+INNER JOIN poker_player AS T2
+  ON T1.People_ID = T2.People_ID
+GROUP BY
+  T1.Nationality;",no such table: people,"SELECT
+  T1.Nationality,
+  COUNT(T2.Poker_Player_ID)
+FROM people AS T1
+INNER JOIN poker_player AS T2
+  ON T1.People_ID = T2.People_ID
+GROUP BY
+  T1.Nationality;",no such table: people,0,"['poker_player', 'world_1', 'wta_1']",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'wta_1', 'world_1'}",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'wta_1', 'world_1'}",,
+477,Find the codes of countries that have more than 50 players.,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT country_code FROM players GROUP BY country_code HAVING count(*)  >  50,SELECT T1.Nationality FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.People_ID GROUP BY T1.Nationality HAVING COUNT(T2.Poker_Player_ID) > 50,no such table: people,SELECT T3.Code FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.People_ID JOIN country AS T3 ON T1.Nationality = T3.Name GROUP BY T3.Code HAVING COUNT(T2.Poker_Player_ID) > 50,no such table: people,0,"['world_1', 'voter_1', 'poker_player']",False,poker_player,retrieval_error,"{('wta_1', 'players')}","{'voter_1', 'poker_player', 'world_1'}",False,poker_player,retrieval_error,"{('wta_1', 'players')}","{'voter_1', 'poker_player', 'world_1'}",,
+478,What are the codes of countries with more than 50 players?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT country_code FROM players GROUP BY country_code HAVING count(*)  >  50,"SELECT
+  T2.Nationality
+FROM poker_player AS T1
+INNER JOIN people AS T2
+  ON T1.People_ID = T2.People_ID
+WHERE
+  T2.Nationality IS NOT NULL
+GROUP BY
+  T2.Nationality
+HAVING
+  COUNT(T1.Poker_Player_ID) > 50;",no such table: poker_player,"SELECT
+  T3.Code
+FROM poker_player AS T1
+INNER JOIN people AS T2
+  ON T1.People_ID = T2.People_ID
+INNER JOIN country AS T3
+  ON T2.Nationality = T3.Name
+WHERE
+  T2.Nationality IS NOT NULL
+GROUP BY
+  T3.Code
+HAVING
+  COUNT(T1.Poker_Player_ID) > 50;",no such table: poker_player,0,"['world_1', 'poker_player', 'voter_1']",False,poker_player,retrieval_error,"{('wta_1', 'players')}","{'voter_1', 'poker_player', 'world_1'}",False,poker_player,retrieval_error,"{('wta_1', 'players')}","{'voter_1', 'poker_player', 'world_1'}",,
+509,How many courses in total are listed?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(*) FROM Courses,"SELECT
+  COUNT(Course_ID)
+FROM course;",no such table: course,"SELECT
+  COUNT(Course_ID)
+FROM course;",no such table: course,0,"['course_teach', 'student_transcripts_tracking', 'pets_1', 'dog_kennels']",True,course_teach,retrieval_generation_error,"{('student_transcripts_tracking', 'courses')}","{'course_teach', 'dog_kennels', 'pets_1', 'student_transcripts_tracking'}",True,course_teach,retrieval_generation_error,"{('student_transcripts_tracking', 'courses')}","{'course_teach', 'dog_kennels', 'pets_1', 'student_transcripts_tracking'}",,
+510,How many courses are there?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT count(*) FROM Courses,SELECT COUNT(Course_ID) FROM course;,no such table: course,SELECT COUNT(Course_ID) FROM course;,no such table: course,0,"['course_teach', 'student_transcripts_tracking', 'pets_1', 'network_1']",True,course_teach,retrieval_generation_error,"{('student_transcripts_tracking', 'courses')}","{'course_teach', 'network_1', 'pets_1', 'student_transcripts_tracking'}",True,course_teach,retrieval_generation_error,"{('student_transcripts_tracking', 'courses')}","{'course_teach', 'network_1', 'pets_1', 'student_transcripts_tracking'}",,
+523,What are the names and descriptions of all the sections?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT section_name ,  section_description FROM Sections","SELECT
+  Document_Name,
+  Document_Description
+FROM Documents;",no such table: Documents,"SELECT
+  Document_Name,
+  Document_Description
+FROM Documents;",no such table: Documents,0,"['orchestra', 'real_estate_properties', 'dog_kennels', 'voter_1', 'network_1', 'cre_Doc_Template_Mgt', 'museum_visit']",False,cre_Doc_Template_Mgt,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'museum_visit', 'voter_1', 'orchestra', 'cre_doc_template_mgt', 'real_estate_properties', 'network_1'}",False,cre_Doc_Template_Mgt,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'museum_visit', 'voter_1', 'orchestra', 'cre_doc_template_mgt', 'real_estate_properties', 'network_1'}",,
+524,What are the names and descriptions for all the sections?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT section_name ,  section_description FROM Sections","SELECT
+  T1.Document_Name,
+  T1.Document_Description
+FROM Documents AS T1;",no such table: Documents,"SELECT
+  T1.Document_Name,
+  T1.Document_Description
+FROM Documents AS T1;",no such table: Documents,0,"['orchestra', 'real_estate_properties', 'dog_kennels', 'voter_1', 'network_1', 'cre_Doc_Template_Mgt']",False,cre_Doc_Template_Mgt,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'voter_1', 'orchestra', 'cre_doc_template_mgt', 'real_estate_properties', 'network_1'}",False,cre_Doc_Template_Mgt,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'voter_1', 'orchestra', 'cre_doc_template_mgt', 'real_estate_properties', 'network_1'}",,
+581,Describe the section h.,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT section_description FROM Sections WHERE section_name  =  'h',"SELECT ID, name, grade FROM Highschooler;",no such table: Highschooler,"SELECT ID, name, grade FROM Highschooler;",no such table: Highschooler,0,"['network_1', 'orchestra', 'world_1', 'museum_visit', 'voter_1', 'dog_kennels']",False,network_1,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'museum_visit', 'voter_1', 'orchestra', 'world_1', 'network_1'}",False,network_1,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'museum_visit', 'voter_1', 'orchestra', 'world_1', 'network_1'}",,
+582,What is the description for the section named h?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT section_description FROM Sections WHERE section_name  =  'h',SELECT T1.note FROM death AS T1 JOIN ship AS T2 ON T1.caused_by_ship_id = T2.id WHERE T2.name = 'h',no such table: death,SELECT T1.note FROM death AS T1 JOIN ship AS T2 ON T1.caused_by_ship_id = T2.id WHERE T2.name = 'h',no such table: death,0,"['orchestra', 'network_1', 'world_1', 'battle_death']",False,battle_death,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'battle_death', 'orchestra', 'network_1', 'world_1'}",False,battle_death,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'battle_death', 'orchestra', 'network_1', 'world_1'}",,
+873,What is Kyle's id?,network_1,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT ID FROM Highschooler WHERE name  =  ""Kyle""",SELECT People_ID FROM people WHERE Name = 'Kyle',no such table: people,SELECT People_ID FROM people WHERE Name = 'Kyle',no such table: people,0,"['poker_player', 'network_1', 'voter_1', 'pets_1']",True,poker_player,retrieval_generation_error,"{('network_1', 'highschooler')}","{'voter_1', 'poker_player', 'network_1', 'pets_1'}",True,poker_player,retrieval_generation_error,"{('network_1', 'highschooler')}","{'voter_1', 'poker_player', 'network_1', 'pets_1'}",,
+918,Which states have both owners and professionals living there?,dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT state FROM Owners INTERSECT SELECT state FROM Professionals,"SELECT
+  T1.state
+FROM Owners AS T1
+WHERE
+  T1.state IS NOT NULL
+INTERSESECT
+SELECT
+  T2.state
+FROM Professionals AS T2
+WHERE
+  T2.state IS NOT NULL;","near ""INTERSESECT"": syntax error","SELECT
+  T1.state
+FROM Owners AS T1
+WHERE
+  T1.state IS NOT NULL
+INTERSECT
+SELECT
+  T2.state
+FROM Professionals AS T2
+WHERE
+  T2.state IS NOT NULL;",,1,"['real_estate_properties', 'voter_1', 'dog_kennels', 'pets_1']",True,dog_kennels,syntax_error,"{('dog_kennels', 'owners'), ('dog_kennels', 'professionals')}","{'voter_1', 'dog_kennels', 'real_estate_properties', 'pets_1'}",True,dog_kennels,No error,"{('dog_kennels', 'owners'), ('dog_kennels', 'professionals')}","{'voter_1', 'dog_kennels', 'real_estate_properties', 'pets_1'}","near ""INTERSESECT"": syntax error",
+922,"Which professionals live in the state of Indiana or have done treatment on more than 2 treatments? List his or her id, last name and cell phone.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT professional_id ,  last_name ,  cell_number FROM Professionals WHERE state  =  'Indiana' UNION SELECT T1.professional_id ,  T1.last_name ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >  2","SELECT
+  T1.student_id,
+  T1.last_name,
+  T1.cell_mobile_number
+FROM Students AS T1
+LEFT JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE
+  T2.state_province_county = 'Indiana' OR T1.student_id IN (
+    SELECT
+      T3.student_id
+    FROM Student_Enrolment AS T3
+    JOIN Student_Enrolment_Courses AS T4
+      ON T3.student_enrolment_id = T4.student_enrolment_id
+    GROUP BY
+      T3.student_id
+    HAVING
+      COUNT(T4.course_id) > 2
+  );",no such table: Students,"SELECT
+  T1.student_id,
+  T1.last_name,
+  T1.cell_mobile_number
+FROM Students AS T1
+LEFT JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE
+  T2.state_province_county = 'Indiana' OR T1.student_id IN (
+    SELECT
+      T3.student_id
+    FROM Student_Enrolment AS T3
+    JOIN Student_Enrolment_Courses AS T4
+      ON T3.student_enrolment_id = T4.student_enrolment_id
+    GROUP BY
+      T3.student_id
+    HAVING
+      COUNT(T4.course_id) > 2
+  );",no such table: Students,0,"['voter_1', 'poker_player', 'student_transcripts_tracking', 'course_teach']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'course_teach', 'voter_1', 'poker_player', 'student_transcripts_tracking'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'course_teach', 'voter_1', 'poker_player', 'student_transcripts_tracking'}",,
+923,"Find the id, last name and cell phone of the professionals who live in the state of Indiana or have performed more than two treatments.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT professional_id ,  last_name ,  cell_number FROM Professionals WHERE state  =  'Indiana' UNION SELECT T1.professional_id ,  T1.last_name ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >  2","SELECT T1.student_id, T1.last_name, T1.cell_mobile_number
+FROM Students AS T1
+JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE T2.state_province_county = 'Indiana'
+UNION
+SELECT T1.student_id, T1.last_name, T1.cell_mobile_number
+FROM Students AS T1
+JOIN Student_Enrolment AS T2
+  ON T1.student_id = T2.student_id
+JOIN Student_Enrolment_Courses AS T3
+  ON T2.student_enrolment_id = T3.student_enrolment_id
+GROUP BY T1.student_id, T1.last_name, T1.cell_mobile_number
+HAVING COUNT(T3.student_course_id) > 2;",no such table: Students,"SELECT T1.student_id, T1.last_name, T1.cell_mobile_number
+FROM Students AS T1
+JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE T2.state_province_county = 'Indiana'
+UNION
+SELECT T1.student_id, T1.last_name, T1.cell_mobile_number
+FROM Students AS T1
+JOIN Student_Enrolment AS T2
+  ON T1.student_id = T2.student_id
+JOIN Student_Enrolment_Courses AS T3
+  ON T2.student_enrolment_id = T3.student_enrolment_id
+GROUP BY T1.student_id, T1.last_name, T1.cell_mobile_number
+HAVING COUNT(T3.student_course_id) > 2;",no such table: Students,0,"['voter_1', 'student_transcripts_tracking', 'employee_hire_evaluation', 'poker_player']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'employee_hire_evaluation', 'voter_1', 'poker_player', 'student_transcripts_tracking'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'employee_hire_evaluation', 'voter_1', 'poker_player', 'student_transcripts_tracking'}",,
+932,"Which professionals have done at least two treatments? List the professional's id, role, and first name.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT T1.professional_id ,  T1.role_code ,  T1.first_name FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >=  2","SELECT
+  T1.Teacher_ID,
+  'teacher' AS Role,
+  SUBSTR(T1.Name, 1, INSTR(T1.Name, ' ') - 1) AS FirstName
+FROM teacher AS T1
+JOIN course_arrange AS T2
+  ON T1.Teacher_ID = T2.Teacher_ID
+GROUP BY
+  T1.Teacher_ID,
+  T1.Name
+HAVING
+  COUNT(T2.Course_ID) >= 2;",no such table: teacher,"SELECT
+  T1.Teacher_ID,
+  'teacher' AS Role,
+  SUBSTR(T1.Name, 1, INSTR(T1.Name, ' ') - 1) AS FirstName
+FROM teacher AS T1
+JOIN course_arrange AS T2
+  ON T1.Teacher_ID = T2.Teacher_ID
+GROUP BY
+  T1.Teacher_ID,
+  T1.Name
+HAVING
+  COUNT(T2.Course_ID) >= 2;",no such table: teacher,0,"['course_teach', 'pets_1', 'poker_player', 'singer', 'orchestra', 'employee_hire_evaluation']",False,course_teach,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'poker_player', 'singer', 'employee_hire_evaluation', 'orchestra', 'course_teach', 'pets_1'}",False,course_teach,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'poker_player', 'singer', 'employee_hire_evaluation', 'orchestra', 'course_teach', 'pets_1'}",,
+962,List the emails of the professionals who live in the state of Hawaii or the state of Wisconsin.,dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT email_address FROM Professionals WHERE state  =  'Hawaii' OR state  =  'Wisconsin',"SELECT DISTINCT
+  T1.email_address
+FROM Students AS T1
+LEFT JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+LEFT JOIN Addresses AS T3
+  ON T1.permanent_address_id = T3.address_id
+WHERE
+  T2.state_province_county IN ('Hawaii', 'Wisconsin') OR T3.state_province_county IN ('Hawaii', 'Wisconsin');",no such table: Students,"SELECT DISTINCT
+  T1.email_address
+FROM Students AS T1
+LEFT JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+LEFT JOIN Addresses AS T3
+  ON T1.permanent_address_id = T3.address_id
+WHERE
+  T2.state_province_county IN ('Hawaii', 'Wisconsin') OR T3.state_province_county IN ('Hawaii', 'Wisconsin');",no such table: Students,0,"['voter_1', 'student_transcripts_tracking', 'world_1', 'real_estate_properties', 'course_teach']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'voter_1', 'world_1', 'course_teach', 'real_estate_properties'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'voter_1', 'world_1', 'course_teach', 'real_estate_properties'}",,
+963,What are the emails of the professionals living in either the state of Hawaii or the state of Wisconsin?,dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT email_address FROM Professionals WHERE state  =  'Hawaii' OR state  =  'Wisconsin',SELECT T1.email_address FROM Students AS T1 INNER JOIN Addresses AS T2 ON T1.current_address_id = T2.address_id WHERE T2.state_province_county = 'Hawaii' OR T2.state_province_county = 'Wisconsin',no such table: Students,SELECT T1.email_address FROM Students AS T1 INNER JOIN Addresses AS T2 ON T1.current_address_id = T2.address_id WHERE T2.state_province_county = 'Hawaii' OR T2.state_province_county = 'Wisconsin',no such table: Students,0,"['voter_1', 'student_transcripts_tracking', 'employee_hire_evaluation', 'world_1', 'network_1', 'real_estate_properties']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'employee_hire_evaluation', 'voter_1', 'world_1', 'real_estate_properties', 'network_1'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'employee_hire_evaluation', 'voter_1', 'world_1', 'real_estate_properties', 'network_1'}",,
+970,"Which professionals live in a city containing the substring 'West'? List his or her role, street, city and state.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT role_code ,  street ,  city ,  state FROM professionals WHERE city LIKE '%West%'","SELECT
+  T2.property_type_description AS role,
+  SUBSTR(T1.property_address, 1, INSTR(T1.property_address, CHAR(10)) - 1) AS street,
+  SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), 1, INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') - 1) AS city,
+  SUBSTR(SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') + 2), 1, 2) AS state
+FROM Properties AS T1
+INNER JOIN Ref_Property_Types AS T2
+  ON T1.property_type_code = T2.property_type_code
+WHERE
+  T1.property_address IS NOT NULL AND
+  INSTR(T1.property_address, CHAR(10)) > 0 AND
+  INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') > 0 AND
+  SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), 1, INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') - 1) LIKE '%West%';",no such table: Properties,"SELECT
+  T2.property_type_description AS role,
+  SUBSTR(T1.property_address, 1, INSTR(T1.property_address, CHAR(10)) - 1) AS street,
+  SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), 1, INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') - 1) AS city,
+  SUBSTR(SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') + 2), 1, 2) AS state
+FROM Properties AS T1
+INNER JOIN Ref_Property_Types AS T2
+  ON T1.property_type_code = T2.property_type_code
+WHERE
+  T1.property_address IS NOT NULL AND
+  INSTR(T1.property_address, CHAR(10)) > 0 AND
+  INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') > 0 AND
+  SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), 1, INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') - 1) LIKE '%West%';",no such table: Properties,0,"['world_1', 'voter_1', 'real_estate_properties', 'concert_singer', 'poker_player']",False,real_estate_properties,retrieval_error,"{('dog_kennels', 'professionals')}","{'poker_player', 'voter_1', 'world_1', 'real_estate_properties', 'concert_singer'}",False,real_estate_properties,retrieval_error,"{('dog_kennels', 'professionals')}","{'poker_player', 'voter_1', 'world_1', 'real_estate_properties', 'concert_singer'}",,
+971,"Find the role, street, city and state of the professionals living in a city that contains the substring 'West'.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT role_code ,  street ,  city ,  state FROM professionals WHERE city LIKE '%West%'","SELECT
+  T3.degree_summary_name AS role,
+  T2.line_1 AS street,
+  T2.city,
+  T2.state_province_county AS state
+FROM Students AS T1
+JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+JOIN Student_Enrolment AS T4
+  ON T1.student_id = T4.student_id
+JOIN Degree_Programs AS T3
+  ON T4.degree_program_id = T3.degree_program_id
+WHERE
+  T2.city LIKE '%West%' AND T2.city IS NOT NULL;",no such table: Students,"SELECT
+  T3.degree_summary_name AS role,
+  T2.line_1 AS street,
+  T2.city,
+  T2.state_province_county AS state
+FROM Students AS T1
+JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+JOIN Student_Enrolment AS T4
+  ON T1.student_id = T4.student_id
+JOIN Degree_Programs AS T3
+  ON T4.degree_program_id = T3.degree_program_id
+WHERE
+  T2.city LIKE '%West%' AND T2.city IS NOT NULL;",no such table: Students,0,"['world_1', 'real_estate_properties', 'voter_1', 'student_transcripts_tracking']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'voter_1', 'real_estate_properties', 'world_1', 'student_transcripts_tracking'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'voter_1', 'real_estate_properties', 'world_1', 'student_transcripts_tracking'}",,
+973,"Return the first name, last name and email of the owners living in a state whose name contains the substring 'North'.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT first_name ,  last_name ,  email_address FROM Owners WHERE state LIKE '%North%'","SELECT
+  T1.first_name,
+  T1.last_name,
+  T1.email_address
+FROM Students AS T1
+INNER JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE
+  T2.state_province_county LIKE '%North%' AND T2.state_province_county IS NOT NULL;",no such table: Students,"SELECT
+  T1.first_name,
+  T1.last_name,
+  T1.email_address
+FROM Students AS T1
+INNER JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE
+  T2.state_province_county LIKE '%North%' AND T2.state_province_county IS NOT NULL;",no such table: Students,0,"['voter_1', 'real_estate_properties', 'student_transcripts_tracking', 'world_1']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'owners')}","{'voter_1', 'real_estate_properties', 'world_1', 'student_transcripts_tracking'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'owners')}","{'voter_1', 'real_estate_properties', 'world_1', 'student_transcripts_tracking'}",,
+994,"List the email, cell phone and home phone of all the professionals.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,"SELECT email_address ,  cell_number ,  home_phone FROM professionals","SELECT T1.email_address, T1.cell_mobile_number FROM Students AS T1",no such table: Students,"SELECT T1.email_address, T1.cell_mobile_number FROM Students AS T1",no such table: Students,0,"['voter_1', 'network_1', 'student_transcripts_tracking', 'pets_1', 'employee_hire_evaluation']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'employee_hire_evaluation', 'voter_1', 'network_1', 'pets_1'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'employee_hire_evaluation', 'voter_1', 'network_1', 'pets_1'}",,
+1014,Please show the most common citizenship of singers.,singer,SPIDER,DEV,docaug_desc,DIN-SQL Gentle,SELECT Citizenship FROM singer GROUP BY Citizenship ORDER BY COUNT(*) DESC LIMIT 1,"SELECT
+  Citizenship
+FROM singer.singer
+GROUP BY
+  Citizenship
+ORDER BY
+  COUNT(Citizenship) DESC
+LIMIT 1;",no such table: singer.singer,"SELECT
+  Citizenship
+FROM singer.singer
+GROUP BY
+  Citizenship
+ORDER BY
+  COUNT(Citizenship) DESC
+LIMIT 1;",no such table: singer.singer,0,"['singer', 'concert_singer', 'orchestra']",True,singer,schema_error,"{('singer', 'singer')}","{'orchestra', 'singer', 'concert_singer'}",True,singer,schema_error,"{('singer', 'singer')}","{'orchestra', 'singer', 'concert_singer'}",no such table: singer.singer,no such table: singer.singer
+12,List all song names by singers above the average age.,concert_singer,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT song_name FROM singer WHERE age  >  (SELECT avg(age) FROM singer),"SELECT
+  T2.Title
+FROM singer AS T1
+INNER JOIN song AS T2
+  ON T1.Singer_ID = T2.Singer_ID
+WHERE
+  (
+    STRFTIME('%Y', 'now') - T1.Birth_Year
+  ) > (
+    SELECT
+      AVG(STRFTIME('%Y', 'now') - Birth_Year)
+    FROM singer
+    WHERE
+      Birth_Year IS NOT NULL
+  ) AND T1.Birth_Year IS NOT NULL;",no such table: song,"SELECT
+  T2.Title
+FROM singer AS T1
+INNER JOIN song AS T2
+  ON T1.Singer_ID = T2.Singer_ID
+WHERE
+  T1.Birth_Year < (
+    SELECT
+      AVG(Birth_Year)
+    FROM singer
+    WHERE
+      Birth_Year IS NOT NULL
+  );",no such table: song,0,"['singer', 'concert_singer', 'orchestra']",True,singer,retrieval_generation_error,"{('concert_singer', 'singer')}","{'orchestra', 'singer', 'concert_singer'}",True,singer,retrieval_generation_error,"{('concert_singer', 'singer')}","{'orchestra', 'singer', 'concert_singer'}",,
+39,what is the name and nation of the singer who have a song having 'Hey' in its name?,concert_singer,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT name ,  country FROM singer WHERE song_name LIKE '%Hey%'","SELECT
+  T1.Name,
+  T1.Citizenship
+FROM singer AS T1
+INNER JOIN song AS T2
+  ON T1.Singer_ID = T2.Singer_ID
+WHERE
+  T2.Title LIKE '%Hey%';",no such table: song,"SELECT
+  T1.Name,
+  T1.Citizenship
+FROM singer AS T1
+INNER JOIN song AS T2
+  ON T1.Singer_ID = T2.Singer_ID
+WHERE
+  T2.Title LIKE '%Hey%';",no such table: song,0,"['singer', 'concert_singer', 'orchestra', 'world_1']",True,singer,retrieval_generation_error,"{('concert_singer', 'singer')}","{'orchestra', 'singer', 'world_1', 'concert_singer'}",True,singer,retrieval_generation_error,"{('concert_singer', 'singer')}","{'orchestra', 'singer', 'world_1', 'concert_singer'}",,
+87,How many continents are there?,car_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(*) FROM CONTINENTS;,"SELECT
+  COUNT(DISTINCT Continent)
+FROM country;",no such table: country,"SELECT
+  COUNT(DISTINCT Continent)
+FROM continents;",,1,"['world_1', 'car_1', 'orchestra', 'voter_1']",True,world_1,retrieval_generation_error,"{('car_1', 'continents')}","{'voter_1', 'orchestra', 'world_1', 'car_1'}",True,car_1,No error,"{('car_1', 'continents')}","{'voter_1', 'orchestra', 'world_1', 'car_1'}",,
+91,How many countries are listed?,car_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(*) FROM COUNTRIES;,"SELECT
+  COUNT(Code)
+FROM country;",no such table: country,"SELECT
+  COUNT(*)
+FROM country;",no such table: country,0,"['world_1', 'car_1', 'voter_1']",True,world_1,retrieval_generation_error,"{('car_1', 'countries')}","{'voter_1', 'world_1', 'car_1'}",True,world_1,retrieval_generation_error,"{('car_1', 'countries')}","{'voter_1', 'world_1', 'car_1'}",,
+92,How many countries exist?,car_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(*) FROM COUNTRIES;,"SELECT
+  COUNT(Name)
+FROM country;",no such table: country,"SELECT
+  COUNT(*)
+FROM country;",no such table: country,0,"['world_1', 'car_1', 'voter_1']",True,world_1,retrieval_generation_error,"{('car_1', 'countries')}","{'voter_1', 'world_1', 'car_1'}",True,world_1,retrieval_generation_error,"{('car_1', 'countries')}","{'voter_1', 'world_1', 'car_1'}",,
+430,How many players are there?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(*) FROM players,"SELECT
+  COUNT(*)
+FROM poker_player;",no such table: poker_player,"SELECT
+  COUNT(Poker_Player_ID)
+FROM poker_player;",no such table: poker_player,0,"['poker_player', 'voter_1', 'wta_1', 'battle_death', 'orchestra', 'world_1']",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'voter_1', 'orchestra', 'world_1', 'battle_death', 'wta_1'}",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'voter_1', 'orchestra', 'world_1', 'battle_death', 'wta_1'}",,
+432,Count the number of matches.,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(*) FROM matches,"SELECT
+  COUNT(*)
+FROM battle;",no such table: battle,"SELECT
+  COUNT(id)
+FROM battle;",no such table: battle,0,"['voter_1', 'battle_death', 'poker_player', 'course_teach', 'pets_1']",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'poker_player', 'voter_1', 'course_teach', 'battle_death', 'pets_1'}",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'poker_player', 'voter_1', 'course_teach', 'battle_death', 'pets_1'}",,
+442,How many distinct countries do players come from?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(DISTINCT country_code) FROM players,SELECT COUNT(DISTINCT Nationality) FROM people;,no such table: people,"SELECT COUNT(DISTINCT T2.Nationality)
+FROM poker_player AS T1
+JOIN people AS T2
+  ON T1.People_ID = T2.People_ID;",no such table: poker_player,0,"['poker_player', 'world_1', 'wta_1', 'orchestra', 'concert_singer']",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'orchestra', 'world_1', 'wta_1', 'concert_singer'}",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'orchestra', 'world_1', 'wta_1', 'concert_singer'}",,
+443,Find the number of distinct name of losers.,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(DISTINCT loser_name) FROM matches,"SELECT
+  COUNT(DISTINCT T2.commander_name)
+FROM (
+  SELECT
+    T1.latin_commander AS commander_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Bulgarian victory' AND T1.latin_commander IS NOT NULL AND T1.latin_commander != 'Unknown'
+  UNION ALL
+  SELECT
+    T1.bulgarian_commander AS commander_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Latin victory' AND T1.bulgarian_commander IS NOT NULL AND T1.bulgarian_commander != 'Unknown'
+) AS T2;",no such table: battle,"SELECT
+  COUNT(DISTINCT T2.commander_name)
+FROM (
+  SELECT
+    T1.latin_commander AS commander_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Bulgarian victory' AND T1.latin_commander IS NOT NULL AND T1.latin_commander != 'Unknown'
+  UNION ALL
+  SELECT
+    T1.bulgarian_commander AS commander_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Latin victory' AND T1.bulgarian_commander IS NOT NULL AND T1.bulgarian_commander != 'Unknown'
+) AS T2;",no such table: battle,0,"['battle_death', 'poker_player', 'voter_1']",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'battle_death', 'poker_player', 'voter_1'}",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'battle_death', 'poker_player', 'voter_1'}",,
+444,How many different loser names are there?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(DISTINCT loser_name) FROM matches,"SELECT
+  COUNT(DISTINCT T2.loser_name)
+FROM (
+  SELECT
+    T1.latin_commander AS loser_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Bulgarian victory' AND T1.latin_commander IS NOT NULL AND T1.latin_commander != 'Unknown'
+  UNION ALL
+  SELECT
+    T1.bulgarian_commander AS loser_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Latin victory' AND T1.bulgarian_commander IS NOT NULL AND T1.bulgarian_commander != 'Unknown'
+) AS T2;",no such table: battle,"SELECT
+  COUNT(DISTINCT T2.loser_name)
+FROM (
+  SELECT
+    T1.latin_commander AS loser_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Bulgarian victory' AND T1.latin_commander IS NOT NULL AND T1.latin_commander != 'Unknown'
+  UNION ALL
+  SELECT
+    T1.bulgarian_commander AS loser_name
+  FROM battle AS T1
+  WHERE
+    T1.result = 'Latin victory' AND T1.bulgarian_commander IS NOT NULL AND T1.bulgarian_commander != 'Unknown'
+) AS T2;",no such table: battle,0,"['poker_player', 'voter_1', 'battle_death', 'pets_1']",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'voter_1', 'poker_player', 'battle_death', 'pets_1'}",False,battle_death,retrieval_error,"{('wta_1', 'matches')}","{'voter_1', 'poker_player', 'battle_death', 'pets_1'}",,
+473,find the number of players for each country.,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT count(*) ,  country_code FROM players GROUP BY country_code","SELECT
+  T2.Nationality,
+  COUNT(T1.Poker_Player_ID)
+FROM poker_player AS T1
+INNER JOIN people AS T2
+  ON T1.People_ID = T2.People_ID
+GROUP BY
+  T2.Nationality;",no such table: poker_player,"SELECT
+  T2.Nationality,
+  COUNT(T1.Poker_Player_ID)
+FROM poker_player AS T1
+INNER JOIN people AS T2
+  ON T1.People_ID = T2.People_ID
+GROUP BY
+  T2.Nationality;",no such table: poker_player,0,"['world_1', 'poker_player', 'wta_1']",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'wta_1', 'world_1'}",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'wta_1', 'world_1'}",,
+474,How many players are from each country?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT count(*) ,  country_code FROM players GROUP BY country_code","SELECT
+  T1.Nationality,
+  COUNT(T2.Poker_Player_ID)
+FROM people AS T1
+INNER JOIN poker_player AS T2
+  ON T1.People_ID = T2.People_ID
+GROUP BY
+  T1.Nationality;",no such table: people,"SELECT
+  T1.Nationality,
+  COUNT(T2.Poker_Player_ID)
+FROM people AS T1
+INNER JOIN poker_player AS T2
+  ON T1.People_ID = T2.People_ID
+GROUP BY
+  T1.Nationality;",no such table: people,0,"['poker_player', 'world_1', 'wta_1']",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'wta_1', 'world_1'}",True,poker_player,retrieval_generation_error,"{('wta_1', 'players')}","{'poker_player', 'wta_1', 'world_1'}",,
+477,Find the codes of countries that have more than 50 players.,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT country_code FROM players GROUP BY country_code HAVING count(*)  >  50,SELECT T1.Nationality FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.People_ID GROUP BY T1.Nationality HAVING COUNT(T2.Poker_Player_ID) > 50,no such table: people,"SELECT T3.Code
+FROM people AS T1
+JOIN poker_player AS T2
+  ON T1.People_ID = T2.People_ID
+JOIN world_1.country AS T3
+  ON T1.Nationality = T3.Name
+GROUP BY T3.Code
+HAVING COUNT(T2.Poker_Player_ID) > 50;",no such table: people,0,"['world_1', 'voter_1', 'poker_player']",False,poker_player,retrieval_error,"{('wta_1', 'players')}","{'voter_1', 'poker_player', 'world_1'}",False,poker_player,retrieval_error,"{('wta_1', 'players')}","{'voter_1', 'poker_player', 'world_1'}",,
+478,What are the codes of countries with more than 50 players?,wta_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT country_code FROM players GROUP BY country_code HAVING count(*)  >  50,"SELECT
+  T2.Nationality
+FROM poker_player AS T1
+INNER JOIN people AS T2
+  ON T1.People_ID = T2.People_ID
+WHERE
+  T2.Nationality IS NOT NULL
+GROUP BY
+  T2.Nationality
+HAVING
+  COUNT(T1.Poker_Player_ID) > 50;",no such table: poker_player,"SELECT
+  T3.Code
+FROM poker_player AS T1
+INNER JOIN people AS T2
+  ON T1.People_ID = T2.People_ID
+INNER JOIN country AS T3
+  ON T2.Nationality = T3.Name
+GROUP BY
+  T3.Code
+HAVING
+  COUNT(T1.Poker_Player_ID) > 50;",no such table: poker_player,0,"['world_1', 'poker_player', 'voter_1']",False,poker_player,retrieval_error,"{('wta_1', 'players')}","{'voter_1', 'poker_player', 'world_1'}",False,poker_player,retrieval_error,"{('wta_1', 'players')}","{'voter_1', 'poker_player', 'world_1'}",,
+509,How many courses in total are listed?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(*) FROM Courses,"SELECT
+  COUNT(Course_ID)
+FROM course;",no such table: course,"SELECT
+  COUNT(Course_ID)
+FROM course;",no such table: course,0,"['course_teach', 'student_transcripts_tracking', 'pets_1', 'dog_kennels']",True,course_teach,retrieval_generation_error,"{('student_transcripts_tracking', 'courses')}","{'course_teach', 'dog_kennels', 'pets_1', 'student_transcripts_tracking'}",True,course_teach,retrieval_generation_error,"{('student_transcripts_tracking', 'courses')}","{'course_teach', 'dog_kennels', 'pets_1', 'student_transcripts_tracking'}",,
+510,How many courses are there?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT count(*) FROM Courses,SELECT COUNT(Course_ID) FROM course;,no such table: course,SELECT COUNT(course_id) FROM Courses;,,1,"['course_teach', 'student_transcripts_tracking', 'pets_1', 'network_1']",True,course_teach,retrieval_generation_error,"{('student_transcripts_tracking', 'courses')}","{'course_teach', 'network_1', 'pets_1', 'student_transcripts_tracking'}",True,student_transcripts_tracking,No error,"{('student_transcripts_tracking', 'courses')}","{'course_teach', 'network_1', 'pets_1', 'student_transcripts_tracking'}",,
+523,What are the names and descriptions of all the sections?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT section_name ,  section_description FROM Sections","SELECT
+  Document_Name,
+  Document_Description
+FROM Documents;",no such table: Documents,"SELECT
+  Document_Name,
+  Document_Description
+FROM Documents;",no such table: Documents,0,"['orchestra', 'real_estate_properties', 'dog_kennels', 'voter_1', 'network_1', 'cre_Doc_Template_Mgt', 'museum_visit']",False,cre_Doc_Template_Mgt,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'museum_visit', 'voter_1', 'orchestra', 'cre_doc_template_mgt', 'real_estate_properties', 'network_1'}",False,cre_Doc_Template_Mgt,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'museum_visit', 'voter_1', 'orchestra', 'cre_doc_template_mgt', 'real_estate_properties', 'network_1'}",,
+524,What are the names and descriptions for all the sections?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT section_name ,  section_description FROM Sections","SELECT
+  T1.Document_Name,
+  T1.Document_Description
+FROM Documents AS T1;",no such table: Documents,"SELECT
+  T2.Document_Name,
+  T1.Paragraph_Text
+FROM Paragraphs AS T1
+JOIN Documents AS T2
+  ON T1.Document_ID = T2.Document_ID;",no such table: Paragraphs,0,"['orchestra', 'real_estate_properties', 'dog_kennels', 'voter_1', 'network_1', 'cre_Doc_Template_Mgt']",False,cre_Doc_Template_Mgt,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'voter_1', 'orchestra', 'cre_doc_template_mgt', 'real_estate_properties', 'network_1'}",False,cre_Doc_Template_Mgt,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'voter_1', 'orchestra', 'cre_doc_template_mgt', 'real_estate_properties', 'network_1'}",,
+581,Describe the section h.,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT section_description FROM Sections WHERE section_name  =  'h',"SELECT ID, name, grade FROM Highschooler;",no such table: Highschooler,"SELECT ID, name, grade FROM Highschooler;",no such table: Highschooler,0,"['network_1', 'orchestra', 'world_1', 'museum_visit', 'voter_1', 'dog_kennels']",False,network_1,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'museum_visit', 'voter_1', 'orchestra', 'world_1', 'network_1'}",False,network_1,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'dog_kennels', 'museum_visit', 'voter_1', 'orchestra', 'world_1', 'network_1'}",,
+582,What is the description for the section named h?,student_transcripts_tracking,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT section_description FROM Sections WHERE section_name  =  'h',SELECT T1.note FROM death AS T1 JOIN ship AS T2 ON T1.caused_by_ship_id = T2.id WHERE T2.name = 'h',no such table: death,SELECT T1.note FROM death AS T1 JOIN ship AS T2 ON T1.caused_by_ship_id = T2.id WHERE T2.name = 'h',no such table: death,0,"['orchestra', 'network_1', 'world_1', 'battle_death']",False,battle_death,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'battle_death', 'orchestra', 'network_1', 'world_1'}",False,battle_death,retrieval_error,"{('student_transcripts_tracking', 'sections')}","{'battle_death', 'orchestra', 'network_1', 'world_1'}",,
+873,What is Kyle's id?,network_1,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT ID FROM Highschooler WHERE name  =  ""Kyle""",SELECT People_ID FROM people WHERE Name = 'Kyle',no such table: people,SELECT People_ID FROM people WHERE LOWER(Name) = 'kyle';,no such table: people,0,"['poker_player', 'network_1', 'voter_1', 'pets_1']",True,poker_player,retrieval_generation_error,"{('network_1', 'highschooler')}","{'voter_1', 'poker_player', 'network_1', 'pets_1'}",True,poker_player,retrieval_generation_error,"{('network_1', 'highschooler')}","{'voter_1', 'poker_player', 'network_1', 'pets_1'}",,
+918,Which states have both owners and professionals living there?,dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT state FROM Owners INTERSECT SELECT state FROM Professionals,"SELECT
+  T1.state
+FROM Owners AS T1
+WHERE
+  T1.state IS NOT NULL
+INTERSESECT
+SELECT
+  T2.state
+FROM Professionals AS T2
+WHERE
+  T2.state IS NOT NULL;","near ""INTERSESECT"": syntax error","SELECT
+  T1.state
+FROM Owners AS T1
+WHERE
+  T1.state IS NOT NULL
+INTERSECT
+SELECT
+  T2.state
+FROM Professionals AS T2
+WHERE
+  T2.state IS NOT NULL;",,1,"['real_estate_properties', 'voter_1', 'dog_kennels', 'pets_1']",True,dog_kennels,syntax_error,"{('dog_kennels', 'owners'), ('dog_kennels', 'professionals')}","{'voter_1', 'dog_kennels', 'real_estate_properties', 'pets_1'}",True,dog_kennels,No error,"{('dog_kennels', 'owners'), ('dog_kennels', 'professionals')}","{'voter_1', 'dog_kennels', 'real_estate_properties', 'pets_1'}","near ""INTERSESECT"": syntax error",
+922,"Which professionals live in the state of Indiana or have done treatment on more than 2 treatments? List his or her id, last name and cell phone.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT professional_id ,  last_name ,  cell_number FROM Professionals WHERE state  =  'Indiana' UNION SELECT T1.professional_id ,  T1.last_name ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >  2","SELECT
+  T1.student_id,
+  T1.last_name,
+  T1.cell_mobile_number
+FROM Students AS T1
+LEFT JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE
+  T2.state_province_county = 'Indiana' OR T1.student_id IN (
+    SELECT
+      T3.student_id
+    FROM Student_Enrolment AS T3
+    JOIN Student_Enrolment_Courses AS T4
+      ON T3.student_enrolment_id = T4.student_enrolment_id
+    GROUP BY
+      T3.student_id
+    HAVING
+      COUNT(T4.course_id) > 2
+  );",no such table: Students,"SELECT
+  T1.student_id,
+  T1.last_name,
+  T1.cell_mobile_number
+FROM Students AS T1
+LEFT JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE
+  T2.state_province_county = 'Indiana' OR T1.student_id IN (
+    SELECT
+      T3.student_id
+    FROM Student_Enrolment AS T3
+    JOIN Student_Enrolment_Courses AS T4
+      ON T3.student_enrolment_id = T4.student_enrolment_id
+    GROUP BY
+      T3.student_id
+    HAVING
+      COUNT(DISTINCT T4.course_id) > 2
+  );",no such table: Students,0,"['voter_1', 'poker_player', 'student_transcripts_tracking', 'course_teach']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'course_teach', 'voter_1', 'poker_player', 'student_transcripts_tracking'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'course_teach', 'voter_1', 'poker_player', 'student_transcripts_tracking'}",,
+923,"Find the id, last name and cell phone of the professionals who live in the state of Indiana or have performed more than two treatments.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT professional_id ,  last_name ,  cell_number FROM Professionals WHERE state  =  'Indiana' UNION SELECT T1.professional_id ,  T1.last_name ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >  2","SELECT T1.student_id, T1.last_name, T1.cell_mobile_number
+FROM Students AS T1
+JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE T2.state_province_county = 'Indiana'
+UNION
+SELECT T1.student_id, T1.last_name, T1.cell_mobile_number
+FROM Students AS T1
+JOIN Student_Enrolment AS T2
+  ON T1.student_id = T2.student_id
+JOIN Student_Enrolment_Courses AS T3
+  ON T2.student_enrolment_id = T3.student_enrolment_id
+GROUP BY T1.student_id, T1.last_name, T1.cell_mobile_number
+HAVING COUNT(T3.student_course_id) > 2;",no such table: Students,"SELECT T1.student_id, T1.last_name, T1.cell_mobile_number
+FROM Students AS T1
+JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE T2.state_province_county = 'Indiana'
+UNION
+SELECT T1.student_id, T1.last_name, T1.cell_mobile_number
+FROM Students AS T1
+JOIN Student_Enrolment AS T2
+  ON T1.student_id = T2.student_id
+JOIN Student_Enrolment_Courses AS T3
+  ON T2.student_enrolment_id = T3.student_enrolment_id
+GROUP BY T1.student_id, T1.last_name, T1.cell_mobile_number
+HAVING COUNT(T3.student_course_id) > 2;",no such table: Students,0,"['voter_1', 'student_transcripts_tracking', 'employee_hire_evaluation', 'poker_player']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'employee_hire_evaluation', 'voter_1', 'poker_player', 'student_transcripts_tracking'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'employee_hire_evaluation', 'voter_1', 'poker_player', 'student_transcripts_tracking'}",,
+932,"Which professionals have done at least two treatments? List the professional's id, role, and first name.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT T1.professional_id ,  T1.role_code ,  T1.first_name FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >=  2","SELECT
+  T1.Teacher_ID,
+  'teacher' AS Role,
+  SUBSTR(T1.Name, 1, INSTR(T1.Name, ' ') - 1) AS FirstName
+FROM teacher AS T1
+JOIN course_arrange AS T2
+  ON T1.Teacher_ID = T2.Teacher_ID
+GROUP BY
+  T1.Teacher_ID,
+  T1.Name
+HAVING
+  COUNT(T2.Course_ID) >= 2;",no such table: teacher,"SELECT
+  T1.Teacher_ID,
+  'teacher' AS Role,
+  SUBSTR(T1.Name, 1, INSTR(T1.Name, ' ') - 1) AS FirstName
+FROM teacher AS T1
+JOIN course_arrange AS T2
+  ON T1.Teacher_ID = T2.Teacher_ID
+GROUP BY
+  T1.Teacher_ID,
+  T1.Name
+HAVING
+  COUNT(T2.Course_ID) >= 2;",no such table: teacher,0,"['course_teach', 'pets_1', 'poker_player', 'singer', 'orchestra', 'employee_hire_evaluation']",False,course_teach,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'poker_player', 'singer', 'employee_hire_evaluation', 'orchestra', 'course_teach', 'pets_1'}",False,course_teach,retrieval_error,"{('dog_kennels', 'treatments'), ('dog_kennels', 'professionals')}","{'poker_player', 'singer', 'employee_hire_evaluation', 'orchestra', 'course_teach', 'pets_1'}",,
+962,List the emails of the professionals who live in the state of Hawaii or the state of Wisconsin.,dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT email_address FROM Professionals WHERE state  =  'Hawaii' OR state  =  'Wisconsin',"SELECT DISTINCT
+  T1.email_address
+FROM Students AS T1
+LEFT JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+LEFT JOIN Addresses AS T3
+  ON T1.permanent_address_id = T3.address_id
+WHERE
+  T2.state_province_county IN ('Hawaii', 'Wisconsin') OR T3.state_province_county IN ('Hawaii', 'Wisconsin');",no such table: Students,"SELECT DISTINCT
+  T1.email_address
+FROM Students AS T1
+LEFT JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+LEFT JOIN Addresses AS T3
+  ON T1.permanent_address_id = T3.address_id
+WHERE
+  T2.state_province_county IN ('Hawaii', 'Wisconsin') OR T3.state_province_county IN ('Hawaii', 'Wisconsin');",no such table: Students,0,"['voter_1', 'student_transcripts_tracking', 'world_1', 'real_estate_properties', 'course_teach']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'voter_1', 'world_1', 'course_teach', 'real_estate_properties'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'voter_1', 'world_1', 'course_teach', 'real_estate_properties'}",,
+963,What are the emails of the professionals living in either the state of Hawaii or the state of Wisconsin?,dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT email_address FROM Professionals WHERE state  =  'Hawaii' OR state  =  'Wisconsin',SELECT T1.email_address FROM Students AS T1 INNER JOIN Addresses AS T2 ON T1.current_address_id = T2.address_id WHERE T2.state_province_county = 'Hawaii' OR T2.state_province_county = 'Wisconsin',no such table: Students,"SELECT T1.email_address FROM Students AS T1 INNER JOIN Addresses AS T2 ON T1.current_address_id = T2.address_id WHERE T2.state_province_county IN ('Hawaii', 'Wisconsin')",no such table: Students,0,"['voter_1', 'student_transcripts_tracking', 'employee_hire_evaluation', 'world_1', 'network_1', 'real_estate_properties']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'employee_hire_evaluation', 'voter_1', 'world_1', 'real_estate_properties', 'network_1'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'employee_hire_evaluation', 'voter_1', 'world_1', 'real_estate_properties', 'network_1'}",,
+970,"Which professionals live in a city containing the substring 'West'? List his or her role, street, city and state.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT role_code ,  street ,  city ,  state FROM professionals WHERE city LIKE '%West%'","SELECT
+  T2.property_type_description AS role,
+  SUBSTR(T1.property_address, 1, INSTR(T1.property_address, CHAR(10)) - 1) AS street,
+  SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), 1, INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') - 1) AS city,
+  SUBSTR(SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') + 2), 1, 2) AS state
+FROM Properties AS T1
+INNER JOIN Ref_Property_Types AS T2
+  ON T1.property_type_code = T2.property_type_code
+WHERE
+  T1.property_address IS NOT NULL AND
+  INSTR(T1.property_address, CHAR(10)) > 0 AND
+  INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') > 0 AND
+  SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), 1, INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') - 1) LIKE '%West%';",no such table: Properties,"SELECT
+  T2.property_type_description AS role,
+  SUBSTR(T1.property_address, 1, INSTR(T1.property_address, CHAR(10)) - 1) AS street,
+  SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), 1, INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') - 1) AS city,
+  SUBSTR(SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') + 2), 1, 2) AS state
+FROM Properties AS T1
+INNER JOIN Ref_Property_Types AS T2
+  ON T1.property_type_code = T2.property_type_code
+WHERE
+  T1.property_address IS NOT NULL AND
+  INSTR(T1.property_address, CHAR(10)) > 0 AND
+  INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') > 0 AND
+  SUBSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), 1, INSTR(SUBSTR(T1.property_address, INSTR(T1.property_address, CHAR(10)) + 1), ',') - 1) LIKE '%West%';",no such table: Properties,0,"['world_1', 'voter_1', 'real_estate_properties', 'concert_singer', 'poker_player']",False,real_estate_properties,retrieval_error,"{('dog_kennels', 'professionals')}","{'poker_player', 'voter_1', 'world_1', 'real_estate_properties', 'concert_singer'}",False,real_estate_properties,retrieval_error,"{('dog_kennels', 'professionals')}","{'poker_player', 'voter_1', 'world_1', 'real_estate_properties', 'concert_singer'}",,
+971,"Find the role, street, city and state of the professionals living in a city that contains the substring 'West'.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT role_code ,  street ,  city ,  state FROM professionals WHERE city LIKE '%West%'","SELECT
+  T3.degree_summary_name AS role,
+  T2.line_1 AS street,
+  T2.city,
+  T2.state_province_county AS state
+FROM Students AS T1
+JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+JOIN Student_Enrolment AS T4
+  ON T1.student_id = T4.student_id
+JOIN Degree_Programs AS T3
+  ON T4.degree_program_id = T3.degree_program_id
+WHERE
+  T2.city LIKE '%West%' AND T2.city IS NOT NULL;",no such table: Students,"SELECT
+  T3.degree_summary_name AS role,
+  T2.line_1 AS street,
+  T2.city,
+  T2.state_province_county AS state
+FROM Students AS T1
+JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+JOIN Student_Enrolment AS T4
+  ON T1.student_id = T4.student_id
+JOIN Degree_Programs AS T3
+  ON T4.degree_program_id = T3.degree_program_id
+WHERE
+  T2.city LIKE '%West%';",no such table: Students,0,"['world_1', 'real_estate_properties', 'voter_1', 'student_transcripts_tracking']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'voter_1', 'real_estate_properties', 'world_1', 'student_transcripts_tracking'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'voter_1', 'real_estate_properties', 'world_1', 'student_transcripts_tracking'}",,
+973,"Return the first name, last name and email of the owners living in a state whose name contains the substring 'North'.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT first_name ,  last_name ,  email_address FROM Owners WHERE state LIKE '%North%'","SELECT
+  T1.first_name,
+  T1.last_name,
+  T1.email_address
+FROM Students AS T1
+INNER JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE
+  T2.state_province_county LIKE '%North%' AND T2.state_province_county IS NOT NULL;",no such table: Students,"SELECT
+  T1.first_name,
+  T1.last_name,
+  T1.email_address
+FROM Students AS T1
+INNER JOIN Addresses AS T2
+  ON T1.current_address_id = T2.address_id
+WHERE
+  T2.state_province_county LIKE '%North%' AND T2.state_province_county IS NOT NULL;",no such table: Students,0,"['voter_1', 'real_estate_properties', 'student_transcripts_tracking', 'world_1']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'owners')}","{'voter_1', 'real_estate_properties', 'world_1', 'student_transcripts_tracking'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'owners')}","{'voter_1', 'real_estate_properties', 'world_1', 'student_transcripts_tracking'}",,
+994,"List the email, cell phone and home phone of all the professionals.",dog_kennels,SPIDER,DEV,docaug_desc,DIN-SQL Generic,"SELECT email_address ,  cell_number ,  home_phone FROM professionals","SELECT T1.email_address, T1.cell_mobile_number FROM Students AS T1",no such table: Students,"SELECT
+  T1.email_address,
+  T1.cell_mobile_number
+FROM Students AS T1;",no such table: Students,0,"['voter_1', 'network_1', 'student_transcripts_tracking', 'pets_1', 'employee_hire_evaluation']",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'employee_hire_evaluation', 'voter_1', 'network_1', 'pets_1'}",False,student_transcripts_tracking,retrieval_error,"{('dog_kennels', 'professionals')}","{'student_transcripts_tracking', 'employee_hire_evaluation', 'voter_1', 'network_1', 'pets_1'}",,
+1014,Please show the most common citizenship of singers.,singer,SPIDER,DEV,docaug_desc,DIN-SQL Generic,SELECT Citizenship FROM singer GROUP BY Citizenship ORDER BY COUNT(*) DESC LIMIT 1,"SELECT
+  Citizenship
+FROM singer.singer
+GROUP BY
+  Citizenship
+ORDER BY
+  COUNT(Citizenship) DESC
+LIMIT 1;",no such table: singer.singer,"SELECT
+  Country
+FROM concert_singer.singer
+GROUP BY
+  Country
+ORDER BY
+  COUNT(Country) DESC
+LIMIT 1;",no such table: concert_singer.singer,0,"['singer', 'concert_singer', 'orchestra']",True,singer,schema_error,"{('singer', 'singer')}","{'orchestra', 'singer', 'concert_singer'}",True,concert_singer,retrieval_generation_error,"{('singer', 'singer')}","{'orchestra', 'singer', 'concert_singer'}",no such table: singer.singer,

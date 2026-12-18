@@ -1,0 +1,37 @@
+pipeline,group,n,mrr
+Naive RAG,No error,1322,0.895
+Naive RAG,syntax_error,2,1.000
+Naive RAG,schema_error,33,0.610
+Naive RAG,retrieval_generation_error,20,0.441
+Naive RAG,convention_error,2,1.000
+Naive RAG,semantic_error,198,0.893
+DOCRAG,No error,1478,0.928
+DOCRAG,syntax_error,1,0.500
+DOCRAG,schema_error,6,0.583
+DOCRAG,retrieval_generation_error,35,0.505
+DOCRAG,convention_error,4,1.000
+DOCRAG,semantic_error,263,0.930
+DOCRAG Context-L.,No error,1502,0.877
+DOCRAG Context-L.,syntax_error,4,0.394
+DOCRAG Context-L.,schema_error,4,0.708
+DOCRAG Context-L.,retrieval_generation_error,40,0.225
+DOCRAG Context-L.,convention_error,4,1.000
+DOCRAG Context-L.,semantic_error,266,0.873
+DOCRAG Entity-L.,No error,1511,0.863
+DOCRAG Entity-L.,syntax_error,1,0.500
+DOCRAG Entity-L.,schema_error,5,0.557
+DOCRAG Entity-L.,retrieval_generation_error,39,0.285
+DOCRAG Entity-L.,convention_error,4,1.000
+DOCRAG Entity-L.,semantic_error,261,0.859
+DOCRAG Both-L.,No error,1517,0.882
+DOCRAG Both-L.,syntax_error,1,1.000
+DOCRAG Both-L.,schema_error,4,0.875
+DOCRAG Both-L.,retrieval_generation_error,38,0.299
+DOCRAG Both-L.,convention_error,3,1.000
+DOCRAG Both-L.,semantic_error,271,0.841
+Entity-L. RAG Fusion,No error,1530,0.866
+Entity-L. RAG Fusion,syntax_error,1,1.000
+Entity-L. RAG Fusion,schema_error,0,-
+Entity-L. RAG Fusion,retrieval_generation_error,53,0.454
+Entity-L. RAG Fusion,convention_error,3,1.000
+Entity-L. RAG Fusion,semantic_error,258,0.852

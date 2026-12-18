@@ -1,0 +1,41 @@
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Stepwise comparisons using continuity-corrected McNemar tests on 1,810 paired questions.}
+\label{tab:stepwise_mcnemar_complete_recall}
+\begin{tabular}{@{}llrrc@{}}
+\toprule
+Comparison & Metric & $\chi^2$ & $p$ & Sig. \\
+\midrule
+Naive RAG $\rightarrow$ DOCRAG & Complete recall & 104.5202 & $<0.00001$ & Yes \\
+Naive RAG $\rightarrow$ DOCRAG & Execution & 45.3278 & $<0.00001$ & Yes \\
+DOCRAG $\rightarrow$ Context-Level & Complete recall & 30.0312 & $<0.00001$ & Yes \\
+DOCRAG $\rightarrow$ Context-Level & Execution & 2.5116 & 0.11301 & No \\
+DOCRAG $\rightarrow$ Entity-Level & Complete recall & 30.2500 & $<0.00001$ & Yes \\
+DOCRAG $\rightarrow$ Entity-Level & Execution & 6.3712 & 0.01160 & Yes \\
+DOCRAG $\rightarrow$ Both-Level & Complete recall & 42.0227 & $<0.00001$ & Yes \\
+DOCRAG $\rightarrow$ Both-Level & Execution & 7.6556 & 0.00566 & Yes \\
+Both-Level $\rightarrow$ RAG Fusion & Complete recall & 7.5625 & 0.00596 & Yes \\
+Both-Level $\rightarrow$ RAG Fusion & Execution & 0.8897 & 0.34556 & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Comparisons among augmentation variants using continuity-corrected McNemar tests on 1,810 paired questions.}
+\label{tab:stepwise_mcnemar_docaugmentation}
+\begin{tabular}{@{}llrrc@{}}
+\toprule
+Comparison & Metric & $\chi^2$ & $p$ & Sig. \\
+\midrule
+Context-Level $\rightarrow$ Both-Level & Complete recall & 7.5625 & 0.00596 & Yes \\
+Context-Level $\rightarrow$ Both-Level & Execution & 1.7857 & 0.18145 & No \\
+Context-Level $\rightarrow$ Entity-Level & Complete recall & 0.0556 & 0.81366 & No \\
+Context-Level $\rightarrow$ Entity-Level & Execution & 0.8403 & 0.35930 & No \\
+Entity-Level $\rightarrow$ Both-Level & Complete recall & 3.3750 & 0.06619 & No \\
+Entity-Level $\rightarrow$ Both-Level & Execution & 0.1322 & 0.71613 & No \\
+\bottomrule
+\end{tabular}
+\end{table}

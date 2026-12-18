@@ -1,0 +1,17 @@
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Naive RAG H1--H4 error breakdown.}
+\label{tab:retrieval_error_summary}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Group & N & Recall@5 & Recall@10 & MRR & Mean gold rank \\
+\midrule
+Total & 253 & 0.417 & 0.755 & 0.527 & 9.82 \\
+H1 & 113 & 0.397 & 1.000 & 0.589 & 5.31 \\
+H2 & 97 & 0.303 & 0.413 & 0.457 & 16.98 \\
+H3 & 20 & 1.000 & 1.000 & 0.441 & 2.70 \\
+H4 & 23 & 0.492 & 0.783 & 0.596 & 7.97 \\
+\bottomrule
+\end{tabular}
+\end{table}

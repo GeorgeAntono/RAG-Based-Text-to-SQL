@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "Please cite this software separately from the research article."
+title: "RAG-Based Text-to-SQL: Retrieval and repair replication code"
+type: software
+authors:
+  - family-names: "Antonopoulos"
+    given-names: "Georgios"

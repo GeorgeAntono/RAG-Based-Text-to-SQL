@@ -1,0 +1,9 @@
+group,n,share_pct,execution_pct,retrieval_pct,mrr
+Total,1810,100.00,73.04,87.46,0.838
+No error,1322,73.04,100.00,100.00,0.895
+cross_db_mixing_error,23,1.27,0.00,26.09,0.596
+retrieval_error,210,11.60,0.00,0.00,0.528
+retrieval_generation_error,20,1.10,0.00,100.00,0.441
+schema_resolution_error,33,1.82,0.00,100.00,0.610
+semantic_error,200,11.05,0.00,100.00,0.894
+syntax_error,2,0.11,0.00,100.00,1.000

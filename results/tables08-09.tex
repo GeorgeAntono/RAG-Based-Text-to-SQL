@@ -1,0 +1,58 @@
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Retrieval and execution accuracy (EX) on the same 862 DEV and 948 TEST questions. Unique DBs is the mean number of distinct databases returned. The value of $k$ is the configured limit.}
+\label{tab:retrieval-ex-ragfusion}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Pipeline & Split & $k$ & Recall & \shortstack{Complete\\recall} & MRR & \shortstack{Unique\\DBs} & EX \\
+\midrule
+Naive RAG & DEV & 5 & 92.35\% & 90.72\% & 84.55\% & - & 76.57\% \\
+DOCRAG & DEV & 3 & 96.40\% & 96.40\% & 91.38\% & 3.00 & 80.28\% \\
+Context-Level & DEV & 18 & 98.03\% & 98.03\% & 89.05\% & 4.34 & 80.97\% \\
+Entity-Level & DEV & 18 & 98.03\% & 98.03\% & 87.45\% & 4.67 & 82.48\% \\
+Both-Level & DEV & 18 & 98.84\% & 98.84\% & 89.25\% & 5.28 & 83.06\% \\
+RAG Fusion & DEV & 18 & 99.54\% & 99.54\% & 88.69\% & 8.45 & 83.64\% \\
+\midrule
+Naive RAG & TEST & 5 & 91.41\% & 84.49\% & 83.12\% & - & 69.83\% \\
+DOCRAG & TEST & 3 & 96.41\% & 96.41\% & 87.48\% & 3.00 & 78.90\% \\
+Context-Level & TEST & 18 & 98.31\% & 98.31\% & 80.79\% & 4.34 & 80.27\% \\
+Entity-Level & TEST & 18 & 98.52\% & 98.52\% & 80.53\% & 4.68 & 80.06\% \\
+Both-Level & TEST & 18 & 98.84\% & 98.84\% & 82.57\% & 5.05 & 80.06\% \\
+RAG Fusion & TEST & 18 & 99.47\% & 99.47\% & 81.98\% & 8.94 & 80.80\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Retrieval-related errors by execution diagnostic on the shared sample. Dashes denote zero.}
+\label{tab:h-error-mapping-devtest}
+\begin{tabular}{@{}ll*{12}{r}@{}}
+\toprule
+ &  & \multicolumn{2}{c}{Naive} & \multicolumn{2}{c}{DOCRAG} & \multicolumn{2}{c}{Context} & \multicolumn{2}{c}{Entity} & \multicolumn{2}{c}{Both} & \multicolumn{2}{c}{Fusion} \\
+Type & Diagnostic & DEV & TEST & DEV & TEST & DEV & TEST & DEV & TEST & DEV & TEST & DEV & TEST \\
+\midrule
+H1 & Result mismatch & 8 & 33 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+ & No such table & 23 & 19 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+ & No such column & 8 & 20 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+ & Other & 1 & 1 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+H2 & Result mismatch & 3 & 22 & -- & 1 & -- & -- & -- & -- & -- & 1 & -- & -- \\
+ & No such table & 24 & 23 & 29 & 30 & 17 & 16 & 17 & 14 & 10 & 9 & 4 & 5 \\
+ & No such column & 2 & 19 & -- & 1 & -- & -- & -- & -- & -- & -- & -- & -- \\
+ & Syntax error & -- & 1 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+ & Other & 2 & 1 & 2 & 1 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+H3 & Result mismatch & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & 1 \\
+ & No such table & 3 & 13 & 10 & 21 & 12 & 24 & 10 & 23 & 8 & 22 & 11 & 36 \\
+ & No such column & -- & 4 & -- & 3 & -- & 4 & -- & 4 & -- & 7 & -- & 5 \\
+ & Other & -- & -- & -- & 1 & -- & -- & -- & 2 & -- & 1 & -- & -- \\
+\midrule
+H4 & No such table & 12 & 11 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+Total &  & 86 & 167 & 41 & 58 & 29 & 44 & 27 & 43 & 18 & 40 & 15 & 47 \\
+\bottomrule
+\end{tabular}
+\end{table}

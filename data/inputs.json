@@ -1,0 +1,454 @@
+[
+  {
+    "path": "data/sqlmonitor/naiverag/SPIDER/DEV/2026-06-08-13-52-42_results.csv",
+    "method": "naiverag",
+    "split": "DEV",
+    "role": "retrieval",
+    "sha256": "c0626a3f65227a0e9199d4a11b1dccc0ce6194abf00bd80ec38aab624f4af4cd",
+    "rows": 954
+  },
+  {
+    "path": "data/sqlmonitor/naiverag/SPIDER/DEV/2026-06-08-13-52-42_replayed.csv",
+    "method": "naiverag",
+    "split": "DEV",
+    "role": "replay",
+    "sha256": "d592329e4dc377bc4711b4f5064a120e9ab0b8fa9221dc671ea40b089918e7c2",
+    "rows": 952
+  },
+  {
+    "path": "data/sqlmonitor/naiverag/SPIDER/TEST/2026-06-08-13-52-59_results.csv",
+    "method": "naiverag",
+    "split": "TEST",
+    "role": "retrieval",
+    "sha256": "fe25785e6b1df5c5912fc4a8c4313c80bbfbfcf7c9568c098aef711e205d5314",
+    "rows": 1032
+  },
+  {
+    "path": "data/sqlmonitor/naiverag/SPIDER/TEST/2026-06-08-13-52-59_replayed.csv",
+    "method": "naiverag",
+    "split": "TEST",
+    "role": "replay",
+    "sha256": "2fe0119ba96daacbec616b066af62817679b8792c30c08ed41f8c031e15eade4",
+    "rows": 1032
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/docrag/SPIDER/DEV/2026-06-08-13-46-23_results.csv",
+    "method": "docrag",
+    "split": "DEV",
+    "role": "retrieval",
+    "sha256": "492caa4be3173aa4477fb73779daa3f49dbecbdf2e8de0185b17f8c60dbc4c64",
+    "rows": 954,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/DEV/docrag/2026-05-21-13-32-21_results.csv",
+      "sha256": "85dff81de6451d49d559cf7fb462b77efc8cfe0a13d22caea0aa7cfdfd9b25fb",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/docrag/SPIDER/TEST/2026-06-08-13-46-44_results.csv",
+    "method": "docrag",
+    "split": "TEST",
+    "role": "retrieval",
+    "sha256": "3da4a9fc3c7846712ddb2d11b0a876d9df7fb51284bcff6abb8a90200009f7d6",
+    "rows": 1032,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/TEST/docrag/2026-06-08-13-24-00_results.csv",
+      "sha256": "04bf59ebd72e924c640f40788ead53508022c8e53b5b6e07280aca1a1d01c9f2",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/docaug_desc/SPIDER/DEV/2026-06-08-13-48-31_results.csv",
+    "method": "docaug_desc",
+    "split": "DEV",
+    "role": "retrieval",
+    "sha256": "c4b5fb3386574747cc61aecbbf804e7061edeaee2d3a4c53bf94671ad5c0d5ec",
+    "rows": 954,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/DEV/docaug_desc/2026-05-21-13-08-09_results.csv",
+      "sha256": "4f1c15060e293bbd92a3d88b16a1b91038ea288f35ea2e5d5b889dbe549d1b8b",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/docaug_desc/SPIDER/TEST/2026-06-08-13-48-47_results.csv",
+    "method": "docaug_desc",
+    "split": "TEST",
+    "role": "retrieval",
+    "sha256": "70e381593fdbfb0f4d0d306ea59c659aa09cfc22401998de128c3f442af733d9",
+    "rows": 1032,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/TEST/docaug_desc/2026-06-08-13-24-12_results.csv",
+      "sha256": "02339d9382127d2988ca7284de7223fcfecfd805f3e1fa39f4aa0c2d5e366dea",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/docaug_entity/SPIDER/DEV/2026-06-08-13-48-51_results.csv",
+    "method": "docaug_entity",
+    "split": "DEV",
+    "role": "retrieval",
+    "sha256": "29bdf506a15d866b1196e89762713b3369b566d75a12280bcfe4801d1c6261d8",
+    "rows": 954,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/DEV/docaug_entity/2026-05-21-13-08-16_results.csv",
+      "sha256": "7bb9401a866995ea40219118c9f91e90abd835ffc69c3ef7dc75d1299e148c4e",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/docaug_entity/SPIDER/TEST/2026-06-08-13-48-57_results.csv",
+    "method": "docaug_entity",
+    "split": "TEST",
+    "role": "retrieval",
+    "sha256": "9f3cdab6ef0a48e4b28f5f0a270e6a39a65d896371fd3041fc6dd4f2f7068ef2",
+    "rows": 1032,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/TEST/docaug_entity/2026-06-08-13-24-27_results.csv",
+      "sha256": "ca94c4e54173a0dd9645263e1ddbc6aed03265aad6454b40250ace8843560e7e",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/docaug_context_entity/SPIDER/DEV/2026-06-08-13-49-07_results.csv",
+    "method": "docaug_context_entity",
+    "split": "DEV",
+    "role": "retrieval",
+    "sha256": "e6580958b20752bd0490863108ae1f7c8441191dc37e0e12d0fe76eb816ed9af",
+    "rows": 954,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/DEV/docaug_context_entity/2026-05-21-13-08-23_results.csv",
+      "sha256": "2ad11cb7f89c8493a6f11284663445da08229b66734f767612be5c2cea8766fc",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/docaug_context_entity/SPIDER/TEST/2026-06-08-13-49-15_results.csv",
+    "method": "docaug_context_entity",
+    "split": "TEST",
+    "role": "retrieval",
+    "sha256": "25c7ea9a8645f3973ed4a5705224cbc0161e4597d3e303cc18c4247f0d24735f",
+    "rows": 1032,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/TEST/docaug_context_entity/2026-06-08-13-24-41_results.csv",
+      "sha256": "75ca312d4693794dd2008dd25877dbe22db3818ac62d5f7f63db9b8144c3f13b",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/ragfusion_entity/SPIDER/DEV/2026-06-08-13-51-27_results.csv",
+    "method": "ragfusion_entity",
+    "split": "DEV",
+    "role": "retrieval",
+    "sha256": "48522a81d50ea9f112e782f6a6cb05268dd0d539b655c7ff9cf5dc8bfad01bd5",
+    "rows": 954,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/DEV/ragfusion_entity/2026-05-21-13-10-28_results.csv",
+      "sha256": "28f1e7d37b983c2fb2c0be2b6e1929da95f62c4713acdb764e8f030796f0f358",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/docrag_united_directories/ragfusion_entity/SPIDER/TEST/2026-06-08-13-51-28_results.csv",
+    "method": "ragfusion_entity",
+    "split": "TEST",
+    "role": "retrieval",
+    "sha256": "0255d8008700eba9af518a13aaf38cebfb4f42aa81172b2c6bb67bcb6abe004c",
+    "rows": 1032,
+    "journal_check": {
+      "source": "outputs/truncation_results/SPIDER/TEST/ragfusion_entity/2026-05-21-13-10-29_results.csv",
+      "sha256": "4af3206a295d13f39dd1ec76dcd92963f2e5d436b627bdb8b152834f8126c559",
+      "equal_fields": [
+        "idx",
+        "db_id",
+        "generated_sql",
+        "H exclusion decision"
+      ]
+    }
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/DEV/docrag/2026-05-26-17-07-28_dinsql_SPIDER_DEV_docrag_classified.csv",
+    "method": "docrag",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "db82e1c5bd988567522ae1e93927c75c18fdbd00c8ae12a4d9556a6e69fadde0",
+    "rows": 90
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/TEST/docrag/2026-05-26-17-07-28_dinsql_SPIDER_TEST_docrag_classified.csv",
+    "method": "docrag",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "9e0e42a5b53adf921c77c90eb952e740f73dcb7ea6cf310fdfcc6761e626ee36",
+    "rows": 126
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/DEV/docaug_desc/2026-05-26-17-07-28_dinsql_SPIDER_DEV_docaug_desc_classified.csv",
+    "method": "docaug_desc",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "e12f3291ec296ef9c76d982954c6fce6dea8d11a1dc6a58478fbdb7d06c1ef00",
+    "rows": 64
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/TEST/docaug_desc/2026-05-26-17-07-29_dinsql_SPIDER_TEST_docaug_desc_classified.csv",
+    "method": "docaug_desc",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "fb5cc64048ac5fcb430e32c646220fb5d4fc5ae8903a2d6d16b556b33b583436",
+    "rows": 100
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/DEV/docaug_entity/2026-05-26-17-07-29_dinsql_SPIDER_DEV_docaug_entity_classified.csv",
+    "method": "docaug_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "f1ac466bf490f4b79397d30654b20bd0b025fa669baf37c90c6cbfca36321ac6",
+    "rows": 58
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/TEST/docaug_entity/2026-05-26-17-07-30_dinsql_SPIDER_TEST_docaug_entity_classified.csv",
+    "method": "docaug_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "5ea043a24ec2091f94310c8d1c15cc7e295dbe32667c68b04f96e9c39d8ea678",
+    "rows": 98
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/DEV/docaug_context_entity/2026-05-26-17-07-30_dinsql_SPIDER_DEV_docaug_context_entity_classified.csv",
+    "method": "docaug_context_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "13f2648cee2de6a8b1c76a6927ae692bc1b16eae037ba89cbea397d4e5b1da16",
+    "rows": 36
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/TEST/docaug_context_entity/2026-05-26-17-07-30_dinsql_SPIDER_TEST_docaug_context_entity_classified.csv",
+    "method": "docaug_context_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "b81c83a43df27b8c61c751cde7a17218b11c63ab2c9e4b4a1851513cdbfa4b30",
+    "rows": 88
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/DEV/ragfusion_entity/2026-05-26-17-07-30_dinsql_SPIDER_DEV_ragfusion_entity_classified.csv",
+    "method": "ragfusion_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "1d423e5bf9d5208fbb7429abc5a6ffcc1419c7d2816dca1d39ed0a52c0d276b5",
+    "rows": 30
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/dinsql/SPIDER/TEST/ragfusion_entity/2026-05-26-17-07-31_dinsql_SPIDER_TEST_ragfusion_entity_classified.csv",
+    "method": "ragfusion_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "b2570e96c11042bbd22087d1dbff75d201f65015a06eafa4c723862aa3a0a208",
+    "rows": 94
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/DEV/docrag/2026-05-26-17-07-31_scriptsmith_SPIDER_DEV_docrag_classified.csv",
+    "method": "docrag",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "036c19157a939842fc4a287f41f314a2e85e88732d314a5f56c494a8bb447dc7",
+    "rows": 45
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/TEST/docrag/2026-05-26-17-07-31_scriptsmith_SPIDER_TEST_docrag_classified.csv",
+    "method": "docrag",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "fa3bd506712184a0811d33459690039985facd5a1891b3b6587387533bc761eb",
+    "rows": 63
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/DEV/docaug_desc/2026-05-26-17-07-32_scriptsmith_SPIDER_DEV_docaug_desc_classified.csv",
+    "method": "docaug_desc",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "02e85108178075378530aa35490b3683af335b8acdf6d97034ffa7e869f21912",
+    "rows": 32
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/TEST/docaug_desc/2026-05-26-17-07-32_scriptsmith_SPIDER_TEST_docaug_desc_classified.csv",
+    "method": "docaug_desc",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "0609a80f9bf1ebef27d5b0f9826ba61c21ef9a34736af1863004a4aab43d9b38",
+    "rows": 50
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/DEV/docaug_entity/2026-05-26-17-07-32_scriptsmith_SPIDER_DEV_docaug_entity_classified.csv",
+    "method": "docaug_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "d3c6bcc08f040952d2199a5ffda6d178cf0447e1f32a5178f640e039574f98fd",
+    "rows": 29
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/TEST/docaug_entity/2026-05-26-17-07-33_scriptsmith_SPIDER_TEST_docaug_entity_classified.csv",
+    "method": "docaug_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "a959aa7900e26425c0f69596fed50b8f85be648ceec47bf46790d628a644fe67",
+    "rows": 49
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/DEV/docaug_context_entity/2026-05-26-17-07-33_scriptsmith_SPIDER_DEV_docaug_context_entity_classified.csv",
+    "method": "docaug_context_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "5f1426765a7c8b27a5db019dae462da4597e56af0c30010b31e275335ecd374a",
+    "rows": 18
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/TEST/docaug_context_entity/2026-05-26-17-07-33_scriptsmith_SPIDER_TEST_docaug_context_entity_classified.csv",
+    "method": "docaug_context_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "4f5dc54c49dab4b78dd0468f9d34568fa71169114dd76c39173ba578a0c30164",
+    "rows": 44
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/DEV/ragfusion_entity/2026-05-26-17-07-33_scriptsmith_SPIDER_DEV_ragfusion_entity_classified.csv",
+    "method": "ragfusion_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "d3a5ac4877276939b94f9a3037fbf834498b533d6a962cd580ac45ef1490f065",
+    "rows": 15
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/scriptsmith/SPIDER/TEST/ragfusion_entity/2026-05-26-17-07-33_scriptsmith_SPIDER_TEST_ragfusion_entity_classified.csv",
+    "method": "ragfusion_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "8c0c69eca6555b592840036219132e532b365453f59d8673dd80c3c38f795470",
+    "rows": 47
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/DEV/docrag/2026-05-26-17-07-34_risr_SPIDER_DEV_docrag_classified.csv",
+    "method": "docrag",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "0ad18a67713aea5e59dd97e106df66b06e0923468678536c7202ad14a6f0ae93",
+    "rows": 45
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/TEST/docrag/2026-05-26-17-07-34_risr_SPIDER_TEST_docrag_classified.csv",
+    "method": "docrag",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "ecb566a2f92256b91845e242473f87f69b23577947e7546417b84a845432a03d",
+    "rows": 63
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/DEV/docaug_desc/2026-05-26-17-07-34_risr_SPIDER_DEV_docaug_desc_classified.csv",
+    "method": "docaug_desc",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "b1c7791b65718a3c5624f1246b9b8b911bd4f621dc33ad9b0d230cdec82cd448",
+    "rows": 32
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/TEST/docaug_desc/2026-05-26-17-07-34_risr_SPIDER_TEST_docaug_desc_classified.csv",
+    "method": "docaug_desc",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "79a571676a88994f67190543d827bb4885e32e25215e5a4fc0315bf8a06f7edc",
+    "rows": 50
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/DEV/docaug_entity/2026-05-26-17-07-35_risr_SPIDER_DEV_docaug_entity_classified.csv",
+    "method": "docaug_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "31d0f5522bee5f235f87f91f3be7b5f39b97e2ce734bfc36989cf4ad0f50af25",
+    "rows": 29
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/TEST/docaug_entity/2026-05-26-17-07-35_risr_SPIDER_TEST_docaug_entity_classified.csv",
+    "method": "docaug_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "773231345755753714bb0789cf8af6e8ec12ed031a4c865bd27f086f437fa6c5",
+    "rows": 49
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/DEV/docaug_context_entity/2026-05-26-17-07-35_risr_SPIDER_DEV_docaug_context_entity_classified.csv",
+    "method": "docaug_context_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "808c84bf10a3020e9a089ee84fcdb74e7328b396761a044a947b4997ea2c8ccd",
+    "rows": 18
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/TEST/docaug_context_entity/2026-05-26-17-07-35_risr_SPIDER_TEST_docaug_context_entity_classified.csv",
+    "method": "docaug_context_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "61dd6d95d1f0af317b95165d35566c5a946622a7087154be499865b08bc17b6a",
+    "rows": 44
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/DEV/ragfusion_entity/2026-05-26-17-07-36_risr_SPIDER_DEV_ragfusion_entity_classified.csv",
+    "method": "ragfusion_entity",
+    "split": "DEV",
+    "role": "repair",
+    "sha256": "78499a3de6ccd239335752f16e00abc8baa85b1c9c0a85c42595e6ea08ec6eed",
+    "rows": 15
+  },
+  {
+    "path": "data/sqlmonitor/error_repair_refined/risr/SPIDER/TEST/ragfusion_entity/2026-05-26-17-07-36_risr_SPIDER_TEST_ragfusion_entity_classified.csv",
+    "method": "ragfusion_entity",
+    "split": "TEST",
+    "role": "repair",
+    "sha256": "85a06f1b3919201c60092d06d7e447a5a85e92aad5bf9bb755eb74a8ed612cc4",
+    "rows": 47
+  }
+]

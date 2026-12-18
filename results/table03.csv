@@ -1,0 +1,19 @@
+type,idx,question,generated_sql,reference_sql,db_id,predicted_db,gold_ranks
+H1,52,How many pets are owned by students that have an age greater than 20?,SELECT COUNT(T2.PetID) FROM Student AS T1 JOIN Pets AS T2 ON T1.StuID = T2.StuID WHERE T1.Age > 20 AND T1.Age IS NOT NULL,SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.age  >  20,pets_1,pets_1,"{""('pets_1', 'has_pet')"": 6, ""('pets_1', 'student')"": 1}"
+H2,84,What is the last name of the student who has a cat that is 3 years old?,"SELECT
+  T1.LName
+FROM Student AS T1
+INNER JOIN Pets AS T2
+  ON T1.StuID = T2.StuID
+WHERE
+  T2.PetType = 'cat' AND T2.pet_age = 3;",SELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pet_age  =  3 AND T3.pettype  =  'cat',pets_1,pets_1,"{""('pets_1', 'pets')"": 3, ""('pets_1', 'has_pet')"": 12, ""('pets_1', 'student')"": 1}"
+H3,509,How many courses in total are listed?,SELECT COUNT(Course_ID) FROM course;,SELECT count(*) FROM Courses,student_transcripts_tracking,course_teach,"{""('student_transcripts_tracking', 'courses')"": 5}"
+H4,54,How many dog pets are raised by female students?,"SELECT
+  COUNT(T3.dog_id)
+FROM Student AS T1
+JOIN Owners AS T2
+  ON T1.StuID = T2.owner_id
+JOIN Dogs AS T3
+  ON T2.owner_id = T3.owner_id
+WHERE
+  T1.Sex = 'F';",SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T1.sex  =  'F' AND T3.pettype  =  'dog',pets_1,"dog_kennels,pets_1","{""('pets_1', 'pets')"": 6, ""('pets_1', 'has_pet')"": 10, ""('pets_1', 'student')"": 1}"

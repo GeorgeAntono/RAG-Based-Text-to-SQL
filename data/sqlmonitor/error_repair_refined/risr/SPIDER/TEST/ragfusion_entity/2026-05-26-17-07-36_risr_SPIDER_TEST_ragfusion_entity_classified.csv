@@ -1,0 +1,636 @@
+idx,question,db_id,dataset,split,rag_type,method,reference_sql,initial_sql,initial_error,repaired_sql,repair_error,correct_after,top_databases,initial_top_databases,attempts,generic_fix_flag,cross_db_fix_flag,attempt_trace,initial_retrieval_success,initial_predicted_db,initial_error_bucket,initial_classified_gold_pairs,initial_classified_retrieval_pairs,repaired_retrieval_success,repaired_predicted_db,repaired_error_bucket,repaired_classified_gold_pairs,repaired_classified_retrieval_pairs,initial_error_evidence,repaired_error_evidence
+4,List the dates of the orders which were placed at the earliest time or have more than 1 items.,e_commerce,SPIDER,TEST,ragfusion_entity,RISR,SELECT min(date_order_placed) FROM Orders UNION SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id HAVING count(*)  >  1,"SELECT T1.Date
+FROM receipts AS T1
+WHERE T1.Date = (SELECT Date FROM receipts ORDER BY Date ASC LIMIT 1)
+UNION
+SELECT T1.Date
+FROM receipts AS T1
+JOIN items AS T2
+  ON T1.ReceiptNumber = T2.Receipt
+GROUP BY T1.ReceiptNumber
+HAVING COUNT(T2.Ordinal) > 1;",no such table: receipts,"SELECT T1.date_order_placed FROM Orders AS T1 WHERE T1.date_order_placed = (SELECT MIN(T2.date_order_placed) FROM Orders AS T2)
+UNION
+SELECT T1.date_order_placed FROM Orders AS T1 INNER JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;",,1,"[""e_commerce""]","[""bakery_1"", ""e_commerce"", ""boat_1"", ""restaurant_bills"", ""car_road_race"", ""video_game"", ""cre_Doc_Workflow""]",3,True,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: receipts"", ""feedback"": """", ""db"": ""e_commerce"", ""sql"": ""SELECT T1.Date\nFROM receipts AS T1\nWHERE T1.Date = (SELECT Date FROM receipts ORDER BY Date ASC LIMIT 1)\nUNION\nSELECT T1.Date\nFROM receipts AS T1\nJOIN items AS T2\n  ON T1.ReceiptNumber = T2.Receipt\nGROUP BY T1.ReceiptNumber\nHAVING COUNT(T2.Ordinal) > 1;"", ""top_databases"": [""bakery_1"", ""e_commerce"", ""boat_1"", ""restaurant_bills"", ""car_road_race"", ""video_game"", ""cre_Doc_Workflow""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_9"", ""result"": 0, ""error"": ""ORDER BY clause should come after UNION not before"", ""feedback"": """", ""db"": ""e_commerce"", ""sql"": ""SELECT T1.date_order_placed\nFROM Orders AS T1\nORDER BY T1.date_order_placed ASC\nLIMIT 1\nUNION\nSELECT T1.date_order_placed\nFROM Orders AS T1\nINNER JOIN Order_Items AS T2\n  ON T1.order_id = T2.order_id\nGROUP BY\n  T1.order_id,\n  T1.date_order_placed\nHAVING\n  COUNT(T2.order_item_id) > 1;"", ""top_databases"": [""boat_1"", ""restaurant_bills"", ""e_commerce""]}, {""stage"": ""scriptsmith"", ""action"": ""execute_last_attempt_fix_sql"", ""result"": 1, ""error"": """", ""feedback"": ""The provided SQL query has two main issues related to the task and standard SQL practices:\n\n1.  **Directly addressing the \""Error\"" message:**\n    The error message \""ORDER BY clause should come after UNION not before\"" points to a common rule in SQL for queries using `UNION`. When you combine multiple `SELECT` statements with `UNION`, any `ORDER BY` or `LIMIT` clause is generally expected to apply to the *entire result set* after the `UNION` has combined all rows.\n    In the given query, `ORDER BY T1.date_order_placed ASC LIMIT 1` is placed within the *first* `SELECT` statement:\n    ```sql\n    SELECT T1.date_order_placed\n    FROM Orders AS T1\n    ORDER BY T1.date_order_placed ASC\n    LIMIT 1\n    ```\n    This means the `ORDER BY` and `LIMIT` only apply to the results of this specific `SELECT` statement *before* they are combined with the results of the second `SELECT` statement. If the intention was to order or limit the *final combined output* of both parts, the `ORDER BY` and `LIMIT` clauses should appear at the very end of the entire `UNION` query.\n\n2.  **Logical Flaw in interpreting \""earliest time\"":**\n    Beyond the structural placement, the use of `LIMIT 1` in the first `SELECT` statement is logically incorrect for the task's requirement \""List the dates of the orders which were placed at the earliest time.\""\n    The statement `SELECT T1.date_order_placed FROM Orders AS T1 ORDER BY T1.date_order_placed ASC LIMIT 1` will return only **one single date** that is the earliest recorded `date_order_placed`. If there are multiple orders that were placed on the exact same earliest date (e.g., multiple orders on '2017-09-10 08:27:04'), this query would arbitrarily pick only one of those dates, thus failing to list *all* dates of orders that satisfy the \""earliest time\"" condition.\n    To correctly fulfill this part of the task, the query should identify the minimum `date_order_placed` across all orders and then select all `date_order_placed` values that match this minimum. A more appropriate approach would be:\n    ```sql\n    SELECT date_order_placed\n    FROM Orders\n    WHERE date_order_placed = (SELECT MIN(date_order_placed) FROM Orders)\n    ```\n    This would ensure that all dates corresponding to orders placed at the absolute earliest time are included."", ""db"": ""e_commerce"", ""sql"": ""SELECT T1.date_order_placed FROM Orders AS T1 WHERE T1.date_order_placed = (SELECT MIN(T2.date_order_placed) FROM Orders AS T2)\nUNION\nSELECT T1.date_order_placed FROM Orders AS T1 INNER JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;"", ""top_databases"": [""e_commerce""]}]",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders')}","{'car_road_race', 'e_commerce', 'bakery_1', 'video_game', 'cre_doc_workflow', 'restaurant_bills', 'boat_1'}",True,e_commerce,No error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders')}",{'e_commerce'},,
+5,What are the dates of the earliest order and the dates of all orders with more than 1 item?,e_commerce,SPIDER,TEST,ragfusion_entity,RISR,SELECT min(date_order_placed) FROM Orders UNION SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id HAVING count(*)  >  1,"SELECT T1.date_order_placed FROM Orders AS T1 ORDER BY T1.date_order_placed ASC LIMIT 1
+UNION ALL
+SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;",ORDER BY clause should come after UNION ALL not before,"SELECT MIN(T1.date_order_placed) FROM Orders AS T1
+UNION ALL
+SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;",,1,"[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""boat_1"", ""government_shift"", ""video_game""]","[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""boat_1"", ""government_shift"", ""video_game""]",2,True,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""ORDER BY clause should come after UNION ALL not before"", ""feedback"": """", ""db"": ""e_commerce"", ""sql"": ""SELECT T1.date_order_placed FROM Orders AS T1 ORDER BY T1.date_order_placed ASC LIMIT 1\nUNION ALL\nSELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""boat_1"", ""government_shift"", ""video_game""]}, {""stage"": ""scriptsmith"", ""action"": ""initial_non_schema_error_repair"", ""result"": 1, ""error"": """", ""feedback"": ""The error message \""ORDER BY clause should come after UNION ALL not before\"" points to a common SQL syntax rule regarding `UNION` operations.\n\nHere's the breakdown of the error in the generated SQL:\n\n1.  **`UNION ALL` Syntax:** When combining `SELECT` statements using `UNION` or `UNION ALL`, the `ORDER BY` and `LIMIT` clauses typically apply to the *entire result set* of the combined query. Therefore, they should generally appear at the very end of the complete `UNION` statement.\n\n2.  **Incorrect Placement:** In the given query:\n    ```sql\n    SELECT T1.date_order_placed FROM Orders AS T1 ORDER BY T1.date_order_placed ASC LIMIT 1\n    UNION ALL\n    SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;\n    ```\n    The first `SELECT` statement includes its own `ORDER BY T1.date_order_placed ASC LIMIT 1` clause *before* the `UNION ALL` operator. This is what triggers the error. Most SQL databases do not allow `ORDER BY` and `LIMIT` directly within individual `SELECT` statements that are components of a `UNION`, unless those `SELECT` statements are enclosed in parentheses to form a subquery (derived table).\n\n3.  **Intended Logic vs. Syntax:** The first part of the query `SELECT T1.date_order_placed FROM Orders AS T1 ORDER BY T1.date_order_placed ASC LIMIT 1` is specifically designed to find the *single earliest* order date. If the `ORDER BY` and `LIMIT 1` were moved to the very end of the `UNION ALL` query, it would sort *all* the combined results and then return only one row, which would likely not produce the desired list of \""the earliest date AND all dates with more than 1 item\"".\n\n**To fix this (while preserving the original intent of getting the single earliest date):**\n\n*   **Option 1 (Recommended for getting the minimum date):** Use the `MIN()` aggregate function for the first part, which explicitly retrieves the earliest date without needing `ORDER BY` and `LIMIT`.\n    ```sql\n    SELECT MIN(T1.date_order_placed) FROM Orders AS T1\n    UNION ALL\n    SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;\n    ```\n*   **Option 2 (Encapsulate in a subquery):** If `ORDER BY ... LIMIT 1` is strictly preferred for the first part, it must be wrapped in parentheses to form a valid subquery (derived table):\n    ```sql\n    (SELECT T1.date_order_placed FROM Orders AS T1 ORDER BY T1.date_order_placed ASC LIMIT 1)\n    UNION ALL\n    SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;\n    ```\n\nIn summary, the `ORDER BY ... LIMIT 1` clause is misplaced. It cannot be directly attached to the first `SELECT` statement in a `UNION` operation without being part of a subquery."", ""db"": ""e_commerce"", ""sql"": ""SELECT MIN(T1.date_order_placed) FROM Orders AS T1\nUNION ALL\nSELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_Items AS T2 ON T1.order_id = T2.order_id GROUP BY T1.order_id, T1.date_order_placed HAVING COUNT(T2.order_item_id) > 1;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""boat_1"", ""government_shift"", ""video_game""]}]",True,e_commerce,syntax_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders')}","{'e_commerce', 'government_shift', 'bakery_1', 'video_game', 'restaurant_bills', 'boat_1'}",True,e_commerce,No error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders')}","{'e_commerce', 'government_shift', 'bakery_1', 'video_game', 'restaurant_bills', 'boat_1'}",ORDER BY clause should come after UNION ALL not before,
+39,How many different customers have ordered things?,e_commerce,SPIDER,TEST,ragfusion_entity,RISR,SELECT count(DISTINCT customer_id) FROM Orders,"SELECT
+  COUNT(DISTINCT T1.CustomerId)
+FROM receipts AS T1;",no such table: receipts,"SELECT
+  COUNT(DISTINCT T1.customer_id)
+FROM Orders AS T1;",,1,"[""e_commerce""]","[""bakery_1"", ""e_commerce"", ""restaurant_bills"", ""advertising_agencies"", ""government_shift""]",3,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: receipts"", ""feedback"": """", ""db"": ""e_commerce"", ""sql"": ""SELECT\n  COUNT(DISTINCT T1.CustomerId)\nFROM receipts AS T1;"", ""top_databases"": [""bakery_1"", ""e_commerce"", ""restaurant_bills"", ""advertising_agencies"", ""government_shift""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_6"", ""result"": 0, ""error"": ""no such table: customer_order"", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  COUNT(DISTINCT T1.Customer_ID)\nFROM customer_order AS T1;"", ""top_databases"": [""restaurant_bills"", ""e_commerce""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_2_topk_7"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""e_commerce"", ""sql"": ""SELECT\n  COUNT(DISTINCT T1.customer_id)\nFROM Orders AS T1;"", ""top_databases"": [""e_commerce""]}]",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,e_commerce,No error,"{('e_commerce', 'orders')}",{'e_commerce'},,
+59,What are the first names of all buyers and what products did they buy? List them in pairs.,e_commerce,SPIDER,TEST,ragfusion_entity,RISR,"SELECT T1.customer_first_name ,  T4.product_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id JOIN Products AS T4 ON T3.product_id  =  T4.product_id","SELECT
+  T1.FirstName,
+  T4.Food
+FROM customers AS T1
+INNER JOIN receipts AS T2
+  ON T1.Id = T2.CustomerId
+INNER JOIN items AS T3
+  ON T2.ReceiptNumber = T3.Receipt
+INNER JOIN goods AS T4
+  ON T3.Item = T4.Id;",no such table: receipts,"SELECT
+  T1.customer_first_name,
+  T4.product_name
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+INNER JOIN Products AS T4
+  ON T3.product_id = T4.product_id;",,1,"[""e_commerce""]","[""bakery_1"", ""e_commerce"", ""restaurant_bills"", ""boat_1"", ""aan_1"", ""bike_racing"", ""address_1"", ""cre_Doc_Workflow""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: receipts"", ""feedback"": """", ""db"": ""e_commerce"", ""sql"": ""SELECT\n  T1.FirstName,\n  T4.Food\nFROM customers AS T1\nINNER JOIN receipts AS T2\n  ON T1.Id = T2.CustomerId\nINNER JOIN items AS T3\n  ON T2.ReceiptNumber = T3.Receipt\nINNER JOIN goods AS T4\n  ON T3.Item = T4.Id;"", ""top_databases"": [""bakery_1"", ""e_commerce"", ""restaurant_bills"", ""boat_1"", ""aan_1"", ""bike_racing"", ""address_1"", ""cre_Doc_Workflow""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""e_commerce"", ""sql"": ""SELECT\n  T1.customer_first_name,\n  T4.product_name\nFROM Customers AS T1\nINNER JOIN Orders AS T2\n  ON T1.customer_id = T2.customer_id\nINNER JOIN Order_Items AS T3\n  ON T2.order_id = T3.order_id\nINNER JOIN Products AS T4\n  ON T3.product_id = T4.product_id;"", ""top_databases"": [""e_commerce""]}]",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders'), ('e_commerce', 'products'), ('e_commerce', 'customers')}","{'e_commerce', 'bike_racing', 'address_1', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills', 'boat_1', 'aan_1'}",True,e_commerce,No error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders'), ('e_commerce', 'products'), ('e_commerce', 'customers')}",{'e_commerce'},,
+137,"List the last names of the students whose gender is not ""M"".",online_exams,SPIDER,TEST,ragfusion_entity,RISR,"SELECT Last_Name FROM Students WHERE Gender_MFU != ""M""","SELECT
+  LName
+FROM Student
+WHERE
+  Sex != 'M';",no such table: Student,"SELECT
+  Last_Name
+FROM Students
+WHERE
+  Gender_MFU <> 'M';",,1,"[""university_rank"", ""online_exams""]","[""address_1"", ""online_exams"", ""university_rank"", ""institution_sports"", ""aan_1"", ""cre_Doc_Workflow"", ""bbc_channels"", ""car_racing""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Student"", ""feedback"": """", ""db"": ""online_exams"", ""sql"": ""SELECT\n  LName\nFROM Student\nWHERE\n  Sex != 'M';"", ""top_databases"": [""address_1"", ""online_exams"", ""university_rank"", ""institution_sports"", ""aan_1"", ""cre_Doc_Workflow"", ""bbc_channels"", ""car_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""online_exams"", ""sql"": ""SELECT\n  Last_Name\nFROM Students\nWHERE\n  Gender_MFU <> 'M';"", ""top_databases"": [""university_rank"", ""online_exams""]}]",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'cre_doc_workflow', 'institution_sports', 'online_exams', 'car_racing', 'bbc_channels', 'aan_1'}",True,online_exams,No error,"{('online_exams', 'students')}","{'university_rank', 'online_exams'}",,
+138,"What are the last names of the students with gender other than ""M""?",online_exams,SPIDER,TEST,ragfusion_entity,RISR,"SELECT Last_Name FROM Students WHERE Gender_MFU != ""M""",SELECT LName FROM Student WHERE Sex != 'M';,no such table: Student,"SELECT
+  Last_Name
+FROM Students
+WHERE
+  Gender_MFU <> 'M';",,1,"[""online_exams"", ""university_rank"", ""institution_sports""]","[""address_1"", ""online_exams"", ""aan_1"", ""institution_sports"", ""bbc_channels"", ""university_rank"", ""car_racing"", ""boat_1"", ""government_shift""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Student"", ""feedback"": """", ""db"": ""online_exams"", ""sql"": ""SELECT LName FROM Student WHERE Sex != 'M';"", ""top_databases"": [""address_1"", ""online_exams"", ""aan_1"", ""institution_sports"", ""bbc_channels"", ""university_rank"", ""car_racing"", ""boat_1"", ""government_shift""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_12"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""online_exams"", ""sql"": ""SELECT\n  Last_Name\nFROM Students\nWHERE\n  Gender_MFU <> 'M';"", ""top_databases"": [""online_exams"", ""university_rank"", ""institution_sports""]}]",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'government_shift', 'institution_sports', 'online_exams', 'car_racing', 'bbc_channels', 'boat_1', 'aan_1'}",True,online_exams,No error,"{('online_exams', 'students')}","{'institution_sports', 'online_exams', 'university_rank'}",,
+139,List each gender and the corresponding number of students.,online_exams,SPIDER,TEST,ragfusion_entity,RISR,"SELECT Gender_MFU ,  COUNT(*) FROM Students GROUP BY Gender_MFU","SELECT
+  T1.Sex,
+  COUNT(T1.StuID)
+FROM Student AS T1
+GROUP BY
+  T1.Sex;",no such table: Student,"SELECT
+  T1.Gender_MFU,
+  COUNT(T1.Student_ID)
+FROM Students AS T1
+GROUP BY
+  T1.Gender_MFU;",,1,"[""institution_sports"", ""online_exams""]","[""institution_sports"", ""university_rank"", ""address_1"", ""online_exams"", ""video_game"", ""boat_1"", ""bbc_channels""]",4,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Student"", ""feedback"": """", ""db"": ""online_exams"", ""sql"": ""SELECT\n  T1.Sex,\n  COUNT(T1.StuID)\nFROM Student AS T1\nGROUP BY\n  T1.Sex;"", ""top_databases"": [""institution_sports"", ""university_rank"", ""address_1"", ""online_exams"", ""video_game"", ""boat_1"", ""bbc_channels""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_9"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": """", ""db"": ""university_rank"", ""sql"": ""SELECT\n  T1.gender,\n  SUM(T1.Enrollment)\nFROM university AS T1\nGROUP BY\n  T1.gender;"", ""top_databases"": [""university_rank"", ""institution_sports""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_2_topk_13_invalid_prediction"", ""result"": 0, ""error"": ""predicted_db_none_or_banned"", ""feedback"": """", ""db"": null, ""sql"": """", ""top_databases"": [""institution_sports""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_3_topk_13"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""online_exams"", ""sql"": ""SELECT\n  T1.Gender_MFU,\n  COUNT(T1.Student_ID)\nFROM Students AS T1\nGROUP BY\n  T1.Gender_MFU;"", ""top_databases"": [""institution_sports"", ""online_exams""]}]",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'video_game', 'institution_sports', 'online_exams', 'bbc_channels', 'boat_1'}",True,online_exams,No error,"{('online_exams', 'students')}","{'institution_sports', 'online_exams'}",,
+141,"List the last names of the students whose gender is ""F"" or ""M"".",online_exams,SPIDER,TEST,ragfusion_entity,RISR,"SELECT Last_Name FROM Students WHERE Gender_MFU  =  ""F"" OR Gender_MFU  =  ""M""","SELECT
+  LName
+FROM Student
+WHERE
+  Sex IN ('F', 'M');",no such table: Student,"SELECT
+  Last_Name
+FROM Students
+WHERE
+  Gender_MFU IN ('F', 'M');",,1,"[""university_rank"", ""online_exams""]","[""address_1"", ""online_exams"", ""aan_1"", ""university_rank"", ""bbc_channels"", ""institution_sports"", ""boat_1"", ""car_racing"", ""video_game""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Student"", ""feedback"": """", ""db"": ""online_exams"", ""sql"": ""SELECT\n  LName\nFROM Student\nWHERE\n  Sex IN ('F', 'M');"", ""top_databases"": [""address_1"", ""online_exams"", ""aan_1"", ""university_rank"", ""bbc_channels"", ""institution_sports"", ""boat_1"", ""car_racing"", ""video_game""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_12"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""online_exams"", ""sql"": ""SELECT\n  Last_Name\nFROM Students\nWHERE\n  Gender_MFU IN ('F', 'M');"", ""top_databases"": [""university_rank"", ""online_exams""]}]",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'video_game', 'institution_sports', 'online_exams', 'car_racing', 'bbc_channels', 'boat_1', 'aan_1'}",True,online_exams,No error,"{('online_exams', 'students')}","{'university_rank', 'online_exams'}",,
+191,List details of all the channel in alphabetical order .,government_shift,SPIDER,TEST,ragfusion_entity,RISR,select channel_details from channels order by channel_details,"SELECT T1.Channel_ID, T1.Name, T1.Analogue_terrestrial_channel, T1.Digital_terrestrial_channel, T1.Internet FROM channel AS T1 ORDER BY T1.Name",no such table: channel,"SELECT T1.Channel_ID, T1.Name, T1.Analogue_terrestrial_channel, T1.Digital_terrestrial_channel, T1.Internet FROM bbc_channels.channel AS T1 ORDER BY T1.Name",no such table: bbc_channels.channel,0,"[""tv_shows"", ""bbc_channels"", ""university_rank"", ""aan_1"", ""movie_2"", ""advertising_agencies"", ""restaurant_bills"", ""address_1"", ""online_exams""]","[""tv_shows"", ""bbc_channels"", ""university_rank"", ""aan_1"", ""movie_2"", ""advertising_agencies"", ""restaurant_bills"", ""address_1"", ""online_exams""]",7,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: channel"", ""feedback"": """", ""db"": ""government_shift"", ""sql"": ""SELECT T1.Channel_ID, T1.Name, T1.Analogue_terrestrial_channel, T1.Digital_terrestrial_channel, T1.Internet FROM channel AS T1 ORDER BY T1.Name"", ""top_databases"": [""tv_shows"", ""bbc_channels"", ""university_rank"", ""aan_1"", ""movie_2"", ""advertising_agencies"", ""restaurant_bills"", ""address_1"", ""online_exams""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_12"", ""result"": 0, ""error"": ""no such table: city_channel"", ""feedback"": """", ""db"": ""tv_shows"", ""sql"": ""SELECT\n  ID,\n  City,\n  Station_name,\n  Owned_Since,\n  Affiliation\nFROM city_channel\nORDER BY\n  Station_name;"", ""top_databases"": [""tv_shows""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_2_topk_15"", ""result"": 0, ""error"": ""no such table: Agencies"", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT T1.agency_id, T1.agency_details FROM Agencies AS T1 WHERE T1.agency_details IS NOT NULL ORDER BY T1.agency_details ASC"", ""top_databases"": [""movie_2"", ""aan_1"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_3_topk_18"", ""result"": 0, ""error"": ""no such table: MovieTheaters"", ""feedback"": """", ""db"": ""movie_2"", ""sql"": ""SELECT T1.Code, T1.Name, T1.Movie FROM MovieTheaters AS T1 WHERE T1.Name IS NOT NULL ORDER BY T1.Name ASC;"", ""top_databases"": [""movie_2"", ""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_4_topk_21"", ""result"": 0, ""error"": ""no such table: Paper"", ""feedback"": """", ""db"": ""aan_1"", ""sql"": ""SELECT DISTINCT venue FROM Paper ORDER BY venue ASC;"", ""top_databases"": [""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_5_topk_24"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": """", ""db"": ""university_rank"", ""sql"": ""SELECT University_ID, University_Name, City, State, Team_Name, Affiliation, Enrollment, Home_Conference FROM university ORDER BY University_Name ASC;"", ""top_databases"": [""university_rank""]}, {""stage"": ""scriptsmith"", ""action"": ""execute_failed_sliding_correction"", ""result"": 0, ""error"": ""no such table: bbc_channels.channel"", ""feedback"": ""The generated SQL query is syntactically correct and refers to valid columns (`Channel_ID`, `Name`, `Analogue_terrestrial_channel`, `Digital_terrestrial_channel`, `Internet`) and a table named `channel` as found in the `bbc_channels` database schema.\n\nHowever, the `[Error]` states \""no such table: channel\"". This error indicates that the SQL query was executed in a database context where a table named `channel` was not found.\n\nGiven the `[Evidence]` and `[Database info]`, there are multiple databases available (`tv_shows`, `bbc_channels`, `university_rank`, etc.). The `channel` table specifically exists within the `bbc_channels` database.\n\nThe problem is that the SQL query `SELECT ... FROM channel AS T1 ...` does not explicitly specify the database name (`bbc_channels.channel`). It relies on `channel` being the active or default database, or being accessible through a search path. When the error occurred, it means the SQL engine was likely pointing to a different database (or no specific database) that does not contain a table named `channel`.\n\nIn summary, the generated SQL is logically correct for the `bbc_channels` schema, but it's *incorrect in its execution context* because it failed to find the table `channel` in the default or specified database at runtime. The solution would typically involve either:\n1.  Changing the active database to `bbc_channels` before executing the query.\n2.  Fully qualifying the table name, e.g., `FROM bbc_channels.channel AS T1` (if the SQL environment supports cross-database queries)."", ""db"": ""government_shift"", ""sql"": ""SELECT T1.Channel_ID, T1.Name, T1.Analogue_terrestrial_channel, T1.Digital_terrestrial_channel, T1.Internet FROM bbc_channels.channel AS T1 ORDER BY T1.Name"", ""top_databases"": [""tv_shows"", ""bbc_channels"", ""university_rank"", ""aan_1"", ""movie_2"", ""advertising_agencies"", ""restaurant_bills"", ""address_1"", ""online_exams""]}]",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'address_1', 'university_rank', 'online_exams', 'restaurant_bills', 'movie_2', 'bbc_channels', 'aan_1'}",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'address_1', 'university_rank', 'online_exams', 'restaurant_bills', 'movie_2', 'bbc_channels', 'aan_1'}",,
+192,What is the list of channel details ordered alphabetically ?,government_shift,SPIDER,TEST,ragfusion_entity,RISR,select channel_details from channels order by channel_details,"SELECT
+  Channel_ID,
+  Name,
+  Analogue_terrestrial_channel,
+  Digital_terrestrial_channel,
+  Internet
+FROM channel
+ORDER BY
+  Name;",no such table: channel,"SELECT
+  T1.Channel_Details
+FROM Channels AS T1
+ORDER BY
+  T1.Channel_Details;",,1,"[""aan_1"", ""government_shift"", ""university_rank""]","[""tv_shows"", ""bbc_channels"", ""aan_1"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""boat_1"", ""movie_2"", ""restaurant_bills"", ""online_exams"", ""university_rank"", ""e_commerce"", ""bakery_1"", ""bike_racing""]",5,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: channel"", ""feedback"": """", ""db"": ""government_shift"", ""sql"": ""SELECT\n  Channel_ID,\n  Name,\n  Analogue_terrestrial_channel,\n  Digital_terrestrial_channel,\n  Internet\nFROM channel\nORDER BY\n  Name;"", ""top_databases"": [""tv_shows"", ""bbc_channels"", ""aan_1"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""boat_1"", ""movie_2"", ""restaurant_bills"", ""online_exams"", ""university_rank"", ""e_commerce"", ""bakery_1"", ""bike_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_17"", ""result"": 0, ""error"": ""no such table: city_channel"", ""feedback"": """", ""db"": ""tv_shows"", ""sql"": ""SELECT\n  T1.City,\n  T1.Station_name,\n  T1.Owned_Since,\n  T1.Affiliation\nFROM city_channel AS T1\nORDER BY\n  T1.Station_name ASC;"", ""top_databases"": [""tv_shows"", ""movie_2"", ""advertising_agencies"", ""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_2_topk_21"", ""result"": 0, ""error"": ""no such table: Agencies"", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT\n  agency_details\nFROM Agencies\nWHERE\n  agency_details IS NOT NULL\nORDER BY\n  agency_details;"", ""top_databases"": [""movie_2"", ""advertising_agencies"", ""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_3_topk_25"", ""result"": 0, ""error"": ""no such table: MovieTheaters"", ""feedback"": """", ""db"": ""movie_2"", ""sql"": ""SELECT\n  Code,\n  Name,\n  Movie\nFROM MovieTheaters\nWHERE\n  Name IS NOT NULL\nORDER BY\n  Name;"", ""top_databases"": [""movie_2"", ""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_4_topk_29"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""government_shift"", ""sql"": ""SELECT\n  T1.Channel_Details\nFROM Channels AS T1\nORDER BY\n  T1.Channel_Details;"", ""top_databases"": [""aan_1"", ""government_shift"", ""university_rank""]}]",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'advertising_agencies', 'e_commerce', 'bike_racing', 'university_rank', 'bakery_1', 'cre_doc_workflow', 'online_exams', 'restaurant_bills', 'bbc_channels', 'tv_shows', 'movie_2', 'boat_1', 'aan_1'}",True,government_shift,No error,"{('government_shift', 'channels')}","{'government_shift', 'university_rank', 'aan_1'}",,
+211,"Find all the customers whose name contains ""Kutch"".",government_shift,SPIDER,TEST,ragfusion_entity,RISR,"SELECT customer_details FROM customers WHERE customer_details LIKE ""%Kutch%""",SELECT Name FROM customer WHERE Name LIKE '%Kutch%';,no such table: customer,"SELECT
+  T1.Customer_Details
+FROM Customers AS T1
+WHERE
+  T1.Customer_Details LIKE '%Kutch%';",,1,"[""bakery_1"", ""advertising_agencies"", ""government_shift"", ""boat_1""]","[""bakery_1"", ""advertising_agencies"", ""address_1"", ""restaurant_bills"", ""e_commerce"", ""car_racing"", ""online_exams"", ""university_rank"", ""aan_1"", ""boat_1"", ""tv_shows"", ""institution_sports"", ""bike_racing""]",3,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: customer"", ""feedback"": """", ""db"": ""government_shift"", ""sql"": ""SELECT Name FROM customer WHERE Name LIKE '%Kutch%';"", ""top_databases"": [""bakery_1"", ""advertising_agencies"", ""address_1"", ""restaurant_bills"", ""e_commerce"", ""car_racing"", ""online_exams"", ""university_rank"", ""aan_1"", ""boat_1"", ""tv_shows"", ""institution_sports"", ""bike_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_17"", ""result"": 0, ""error"": ""no such column: T1.customer_first_name"", ""feedback"": """", ""db"": ""e_commerce"", ""sql"": ""SELECT\n  T1.customer_first_name,\n  T1.customer_last_name\nFROM Customers AS T1\nWHERE\n  (\n    T1.customer_first_name IS NOT NULL AND T1.customer_first_name LIKE '%Kutch%'\n  ) OR (\n    T1.customer_last_name IS NOT NULL AND T1.customer_last_name LIKE '%Kutch%'\n  );"", ""top_databases"": [""bakery_1"", ""e_commerce"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_2_topk_21"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""government_shift"", ""sql"": ""SELECT\n  T1.Customer_Details\nFROM Customers AS T1\nWHERE\n  T1.Customer_Details LIKE '%Kutch%';"", ""top_databases"": [""bakery_1"", ""advertising_agencies"", ""government_shift"", ""boat_1""]}]",False,restaurant_bills,retrieval_error,"{('government_shift', 'customers')}","{'advertising_agencies', 'e_commerce', 'address_1', 'university_rank', 'bike_racing', 'bakery_1', 'institution_sports', 'car_racing', 'online_exams', 'restaurant_bills', 'tv_shows', 'boat_1', 'aan_1'}",True,government_shift,No error,"{('government_shift', 'customers')}","{'government_shift', 'bakery_1', 'boat_1', 'advertising_agencies'}",,
+255,Show the customers with total quantity of order bigger than 1.,restaurant_bills,SPIDER,TEST,ragfusion_entity,RISR,SELECT T1.Name FROM customer AS T1 JOIN customer_order AS T2 ON T1.Customer_ID  =  T2.Customer_ID GROUP BY T1.Name HAVING sum(T2.Quantity)  >  1,"SELECT
+  T1.customer_id,
+  T1.customer_first_name,
+  T1.customer_last_name
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+GROUP BY
+  T1.customer_id
+HAVING
+  COUNT(T3.order_item_id) > 1;",no such table: Customers,"SELECT
+  T1.Name
+FROM customer AS T1
+JOIN customer_order AS T2
+  ON T1.Customer_ID = T2.Customer_ID
+GROUP BY
+  T1.Customer_ID,
+  T1.Name
+HAVING
+  SUM(T2.Quantity) > 1;",,1,"[""bakery_1"", ""restaurant_bills""]","[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""boat_1"", ""advertising_agencies"", ""government_shift""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Customers"", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  T1.customer_id,\n  T1.customer_first_name,\n  T1.customer_last_name\nFROM Customers AS T1\nINNER JOIN Orders AS T2\n  ON T1.customer_id = T2.customer_id\nINNER JOIN Order_Items AS T3\n  ON T2.order_id = T3.order_id\nGROUP BY\n  T1.customer_id\nHAVING\n  COUNT(T3.order_item_id) > 1;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""boat_1"", ""advertising_agencies"", ""government_shift""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_8"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  T1.Name\nFROM customer AS T1\nJOIN customer_order AS T2\n  ON T1.Customer_ID = T2.Customer_ID\nGROUP BY\n  T1.Customer_ID,\n  T1.Name\nHAVING\n  SUM(T2.Quantity) > 1;"", ""top_databases"": [""bakery_1"", ""restaurant_bills""]}]",True,e_commerce,retrieval_generation_error,"{('restaurant_bills', 'customer_order'), ('restaurant_bills', 'customer')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills', 'boat_1'}",True,restaurant_bills,No error,"{('restaurant_bills', 'customer_order'), ('restaurant_bills', 'customer')}","{'bakery_1', 'restaurant_bills'}",,
+256,Which customers have total order quantity greater than 1? Give me the customer names.,restaurant_bills,SPIDER,TEST,ragfusion_entity,RISR,SELECT T1.Name FROM customer AS T1 JOIN customer_order AS T2 ON T1.Customer_ID  =  T2.Customer_ID GROUP BY T1.Name HAVING sum(T2.Quantity)  >  1,"SELECT
+  T1.FirstName,
+  T1.LastName
+FROM customers AS T1
+JOIN receipts AS T2
+  ON T1.Id = T2.CustomerId
+JOIN items AS T3
+  ON T2.ReceiptNumber = T3.Receipt
+GROUP BY
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+HAVING
+  COUNT(T3.Receipt) > 1;",no such table: customers,"SELECT
+  T1.Name
+FROM customer AS T1
+INNER JOIN customer_order AS T2
+  ON T1.Customer_ID = T2.Customer_ID
+GROUP BY
+  T1.Customer_ID
+HAVING
+  SUM(T2.Quantity) > 1;",,1,"[""restaurant_bills"", ""e_commerce""]","[""bakery_1"", ""e_commerce"", ""restaurant_bills"", ""advertising_agencies"", ""boat_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: customers"", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  T1.FirstName,\n  T1.LastName\nFROM customers AS T1\nJOIN receipts AS T2\n  ON T1.Id = T2.CustomerId\nJOIN items AS T3\n  ON T2.ReceiptNumber = T3.Receipt\nGROUP BY\n  T1.Id,\n  T1.FirstName,\n  T1.LastName\nHAVING\n  COUNT(T3.Receipt) > 1;"", ""top_databases"": [""bakery_1"", ""e_commerce"", ""restaurant_bills"", ""advertising_agencies"", ""boat_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_6"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  T1.Name\nFROM customer AS T1\nINNER JOIN customer_order AS T2\n  ON T1.Customer_ID = T2.Customer_ID\nGROUP BY\n  T1.Customer_ID\nHAVING\n  SUM(T2.Quantity) > 1;"", ""top_databases"": [""restaurant_bills"", ""e_commerce""]}]",True,bakery_1,retrieval_generation_error,"{('restaurant_bills', 'customer_order'), ('restaurant_bills', 'customer')}","{'advertising_agencies', 'e_commerce', 'bakery_1', 'restaurant_bills', 'boat_1'}",True,restaurant_bills,No error,"{('restaurant_bills', 'customer_order'), ('restaurant_bills', 'customer')}","{'restaurant_bills', 'e_commerce'}",,
+259,List the names of customers that do not have any order.,restaurant_bills,SPIDER,TEST,ragfusion_entity,RISR,SELECT name FROM customer WHERE Customer_ID NOT IN (SELECT Customer_ID FROM customer_order),"SELECT T1.customer_first_name, T1.customer_last_name FROM Customers AS T1 LEFT JOIN Orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.order_id IS NULL",no such table: Customers,"SELECT
+  T1.Name
+FROM customer AS T1
+LEFT JOIN customer_order AS T2
+  ON T1.Customer_ID = T2.Customer_ID
+WHERE
+  T2.Customer_ID IS NULL;",,1,"[""restaurant_bills"", ""bakery_1""]","[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""bike_racing"", ""boat_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Customers"", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT T1.customer_first_name, T1.customer_last_name FROM Customers AS T1 LEFT JOIN Orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.order_id IS NULL"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""bike_racing"", ""boat_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_9"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  T1.Name\nFROM customer AS T1\nLEFT JOIN customer_order AS T2\n  ON T1.Customer_ID = T2.Customer_ID\nWHERE\n  T2.Customer_ID IS NULL;"", ""top_databases"": [""restaurant_bills"", ""bakery_1""]}]",True,e_commerce,retrieval_generation_error,"{('restaurant_bills', 'customer_order'), ('restaurant_bills', 'customer')}","{'advertising_agencies', 'e_commerce', 'bike_racing', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills', 'boat_1'}",True,restaurant_bills,No error,"{('restaurant_bills', 'customer_order'), ('restaurant_bills', 'customer')}","{'bakery_1', 'restaurant_bills'}",,
+260,Which customers do not have any order? Give me the customer names.,restaurant_bills,SPIDER,TEST,ragfusion_entity,RISR,SELECT name FROM customer WHERE Customer_ID NOT IN (SELECT Customer_ID FROM customer_order),"SELECT
+  T1.FirstName,
+  T1.LastName
+FROM customers AS T1
+WHERE
+  T1.Id NOT IN (
+    SELECT
+      T2.CustomerId
+    FROM receipts AS T2
+  );",no such table: customers,"SELECT
+  T1.Name
+FROM customer AS T1
+WHERE
+  T1.Customer_ID NOT IN (
+    SELECT
+      T2.Customer_ID
+    FROM customer_order AS T2
+  );",,1,"[""restaurant_bills"", ""e_commerce""]","[""bakery_1"", ""restaurant_bills"", ""e_commerce"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""government_shift"", ""aan_1"", ""boat_1"", ""bbc_channels""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: customers"", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  T1.FirstName,\n  T1.LastName\nFROM customers AS T1\nWHERE\n  T1.Id NOT IN (\n    SELECT\n      T2.CustomerId\n    FROM receipts AS T2\n  );"", ""top_databases"": [""bakery_1"", ""restaurant_bills"", ""e_commerce"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""government_shift"", ""aan_1"", ""boat_1"", ""bbc_channels""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_12"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  T1.Name\nFROM customer AS T1\nWHERE\n  T1.Customer_ID NOT IN (\n    SELECT\n      T2.Customer_ID\n    FROM customer_order AS T2\n  );"", ""top_databases"": [""restaurant_bills"", ""e_commerce""]}]",True,bakery_1,retrieval_generation_error,"{('restaurant_bills', 'customer_order'), ('restaurant_bills', 'customer')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills', 'bbc_channels', 'boat_1', 'aan_1'}",True,restaurant_bills,No error,"{('restaurant_bills', 'customer_order'), ('restaurant_bills', 'customer')}","{'restaurant_bills', 'e_commerce'}",,
+264,What are all the distinct states?,address_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT DISTINCT state FROM City,SELECT DISTINCT State FROM university,no such table: university,SELECT DISTINCT state FROM City;,,1,"[""government_shift"", ""region_building"", ""tv_shows"", ""address_1""]","[""region_building"", ""government_shift"", ""car_racing"", ""aan_1"", ""address_1"", ""institution_sports"", ""tv_shows"", ""boat_1"", ""advertising_agencies"", ""university_rank"", ""cre_Doc_Workflow"", ""online_exams""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": """", ""db"": ""address_1"", ""sql"": ""SELECT DISTINCT State FROM university"", ""top_databases"": [""region_building"", ""government_shift"", ""car_racing"", ""aan_1"", ""address_1"", ""institution_sports"", ""tv_shows"", ""boat_1"", ""advertising_agencies"", ""university_rank"", ""cre_Doc_Workflow"", ""online_exams""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_16"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""address_1"", ""sql"": ""SELECT DISTINCT state FROM City;"", ""top_databases"": [""government_shift"", ""region_building"", ""tv_shows"", ""address_1""]}]",True,university_rank,retrieval_generation_error,"{('address_1', 'city')}","{'advertising_agencies', 'government_shift', 'address_1', 'university_rank', 'cre_doc_workflow', 'institution_sports', 'car_racing', 'region_building', 'online_exams', 'tv_shows', 'boat_1', 'aan_1'}",True,address_1,No error,"{('address_1', 'city')}","{'government_shift', 'region_building', 'address_1', 'tv_shows'}",,
+265,How many countries do we have?,address_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT count(DISTINCT country) FROM City,"SELECT
+  COUNT(Country)
+FROM country;",no such table: country,"SELECT
+  COUNT(DISTINCT T1.country)
+FROM City AS T1;",,1,"[""region_building"", ""address_1"", ""institution_sports""]","[""region_building"", ""institution_sports"", ""car_racing"", ""government_shift"", ""address_1"", ""video_game"", ""bbc_channels""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: country"", ""feedback"": """", ""db"": ""address_1"", ""sql"": ""SELECT\n  COUNT(Country)\nFROM country;"", ""top_databases"": [""region_building"", ""institution_sports"", ""car_racing"", ""government_shift"", ""address_1"", ""video_game"", ""bbc_channels""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_9"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""address_1"", ""sql"": ""SELECT\n  COUNT(DISTINCT T1.country)\nFROM City AS T1;"", ""top_databases"": [""region_building"", ""address_1"", ""institution_sports""]}]",True,car_racing,retrieval_generation_error,"{('address_1', 'city')}","{'government_shift', 'address_1', 'video_game', 'institution_sports', 'car_racing', 'region_building', 'bbc_channels'}",True,address_1,No error,"{('address_1', 'city')}","{'address_1', 'region_building', 'institution_sports'}",,
+266,Count the number of coutries.,address_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT count(DISTINCT country) FROM City,"SELECT
+  COUNT(Country)
+FROM country;",no such table: country,"SELECT
+  COUNT(Country)
+FROM country;",no such table: country,0,"[""region_building"", ""institution_sports"", ""government_shift"", ""restaurant_bills"", ""car_racing"", ""bakery_1"", ""address_1"", ""bike_racing"", ""boat_1"", ""e_commerce"", ""university_rank"", ""video_game"", ""advertising_agencies""]","[""region_building"", ""institution_sports"", ""government_shift"", ""restaurant_bills"", ""car_racing"", ""bakery_1"", ""address_1"", ""bike_racing"", ""boat_1"", ""e_commerce"", ""university_rank"", ""video_game"", ""advertising_agencies""]",7,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: country"", ""feedback"": """", ""db"": ""address_1"", ""sql"": ""SELECT\n  COUNT(Country)\nFROM country;"", ""top_databases"": [""region_building"", ""institution_sports"", ""government_shift"", ""restaurant_bills"", ""car_racing"", ""bakery_1"", ""address_1"", ""bike_racing"", ""boat_1"", ""e_commerce"", ""university_rank"", ""video_game"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_17"", ""result"": 0, ""error"": ""no such table: customer"", ""feedback"": """", ""db"": ""restaurant_bills"", ""sql"": ""SELECT\n  COUNT(DISTINCT Nationality)\nFROM customer;"", ""top_databases"": [""bakery_1"", ""region_building"", ""restaurant_bills"", ""movie_2"", ""boat_1"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_2_topk_21"", ""result"": 0, ""error"": ""no such table: region"", ""feedback"": """", ""db"": ""region_building"", ""sql"": ""SELECT\n  COUNT(Name)\nFROM region;"", ""top_databases"": [""bakery_1"", ""region_building"", ""movie_2"", ""boat_1"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_3_topk_25"", ""result"": 0, ""error"": ""no such table: Agencies"", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT COUNT(agency_id) FROM Agencies;"", ""top_databases"": [""bakery_1"", ""movie_2"", ""boat_1"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_4_topk_29"", ""result"": 0, ""error"": ""no such table: cyclist"", ""feedback"": """", ""db"": ""bike_racing"", ""sql"": ""SELECT\n  COUNT(DISTINCT T1.nation)\nFROM cyclist AS T1;"", ""top_databases"": [""bakery_1"", ""movie_2"", ""boat_1"", ""bike_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_5_topk_33"", ""result"": 0, ""error"": ""no such table: institution"", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT COUNT(DISTINCT 1) FROM institution WHERE Province IS NOT NULL;"", ""top_databases"": [""bakery_1"", ""movie_2"", ""boat_1"", ""institution_sports"", ""university_rank""]}, {""stage"": ""scriptsmith"", ""action"": ""execute_failed_sliding_correction"", ""result"": 0, ""error"": ""no such table: country"", ""feedback"": ""The generated SQL query `SELECT COUNT(Country) FROM country;` is incorrect because it attempts to access a table named `country` which is not found in the database context where the query was executed.\n\nHere's a breakdown of the issue:\n\n1.  **Task:** \""Count the number of countries.\""\n2.  **Generated SQL:** `SELECT COUNT(Country) FROM country;` This query looks for a table named `country` and counts entries in its `Country` column.\n3.  **Error:** `no such table: country`\n4.  **Database Schemas:**\n    *   Upon reviewing the provided schemas, the `car_racing` database **does** contain a table named `country` with a column named `Country` (e.g., `Table: country`, `Columns: Country_Id, Country`).\n    *   Other databases (`address_1`, `e_commerce`) have a `country` column, but within tables named `City` or `Customers`, not `country`.\n\n**Conclusion:**\nThe SQL query itself (`SELECT COUNT(Country) FROM country;`) is syntactically correct and would be valid if executed against the `car_racing` database. However, the error `no such table: country` clearly indicates that the query was *not* executed in the context of the `car_racing` database. Therefore, the generated code is incorrect because it assumes the existence of a table named `country` in the database it was applied to, but that table was not found in the actual execution environment. The model either failed to select the correct database (`car_racing`) or mistakenly targeted a database that lacks a table named `country`."", ""db"": ""address_1"", ""sql"": ""SELECT\n  COUNT(Country)\nFROM country;"", ""top_databases"": [""region_building"", ""institution_sports"", ""government_shift"", ""restaurant_bills"", ""car_racing"", ""bakery_1"", ""address_1"", ""bike_racing"", ""boat_1"", ""e_commerce"", ""university_rank"", ""video_game"", ""advertising_agencies""]}]",True,car_racing,retrieval_generation_error,"{('address_1', 'city')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'address_1', 'bike_racing', 'bakery_1', 'university_rank', 'video_game', 'institution_sports', 'car_racing', 'region_building', 'restaurant_bills', 'boat_1'}",True,car_racing,retrieval_generation_error,"{('address_1', 'city')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'address_1', 'bike_racing', 'bakery_1', 'university_rank', 'video_game', 'institution_sports', 'car_racing', 'region_building', 'restaurant_bills', 'boat_1'}",,
+419,How many authors do we have?,aan_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT count(*) FROM Author,"SELECT
+  COUNT(author_name)
+FROM Authors;",no such table: Authors,"SELECT
+  COUNT(author_id)
+FROM Author;",,1,"[""aan_1""]","[""cre_Doc_Workflow"", ""aan_1"", ""advertising_agencies"", ""bbc_channels"", ""tv_shows"", ""video_game"", ""institution_sports"", ""address_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Authors"", ""feedback"": """", ""db"": ""aan_1"", ""sql"": ""SELECT\n  COUNT(author_name)\nFROM Authors;"", ""top_databases"": [""cre_Doc_Workflow"", ""aan_1"", ""advertising_agencies"", ""bbc_channels"", ""tv_shows"", ""video_game"", ""institution_sports"", ""address_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""aan_1"", ""sql"": ""SELECT\n  COUNT(author_id)\nFROM Author;"", ""top_databases"": [""aan_1""]}]",True,cre_Doc_Workflow,retrieval_generation_error,"{('aan_1', 'author')}","{'advertising_agencies', 'address_1', 'video_game', 'cre_doc_workflow', 'institution_sports', 'bbc_channels', 'tv_shows', 'aan_1'}",True,aan_1,No error,"{('aan_1', 'author')}",{'aan_1'},,
+420,Count the number of authors.,aan_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT count(*) FROM Author,"SELECT
+  COUNT(author_name)
+FROM Authors;",no such table: Authors,SELECT COUNT(author_id) FROM Author;,,1,"[""aan_1""]","[""cre_Doc_Workflow"", ""aan_1"", ""bbc_channels"", ""video_game"", ""tv_shows"", ""institution_sports"", ""address_1"", ""advertising_agencies""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Authors"", ""feedback"": """", ""db"": ""aan_1"", ""sql"": ""SELECT\n  COUNT(author_name)\nFROM Authors;"", ""top_databases"": [""cre_Doc_Workflow"", ""aan_1"", ""bbc_channels"", ""video_game"", ""tv_shows"", ""institution_sports"", ""address_1"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""aan_1"", ""sql"": ""SELECT COUNT(author_id) FROM Author;"", ""top_databases"": [""aan_1""]}]",True,cre_Doc_Workflow,retrieval_generation_error,"{('aan_1', 'author')}","{'advertising_agencies', 'address_1', 'video_game', 'cre_doc_workflow', 'institution_sports', 'bbc_channels', 'tv_shows', 'aan_1'}",True,aan_1,No error,"{('aan_1', 'author')}",{'aan_1'},,
+547,Find the teams that won more than once.,car_road_race,SPIDER,TEST,ragfusion_entity,RISR,SELECT Winning_team FROM race GROUP BY Winning_team HAVING count(*)  >  1,"SELECT
+  T1.Team
+FROM institution AS T1
+INNER JOIN Championship AS T2
+  ON T1.Institution_ID = T2.Institution_ID
+WHERE
+  T2.Number_of_Championships > 1;",no such table: institution,"SELECT
+  T1.Winning_team
+FROM race AS T1
+GROUP BY
+  T1.Winning_team
+HAVING
+  COUNT(T1.Winning_team) > 1;",,1,"[""car_racing"", ""university_rank"", ""car_road_race""]","[""institution_sports"", ""car_racing"", ""university_rank"", ""car_road_race"", ""aan_1"", ""movie_2"", ""advertising_agencies"", ""boat_1"", ""video_game"", ""bbc_channels""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: institution"", ""feedback"": """", ""db"": ""car_road_race"", ""sql"": ""SELECT\n  T1.Team\nFROM institution AS T1\nINNER JOIN Championship AS T2\n  ON T1.Institution_ID = T2.Institution_ID\nWHERE\n  T2.Number_of_Championships > 1;"", ""top_databases"": [""institution_sports"", ""car_racing"", ""university_rank"", ""car_road_race"", ""aan_1"", ""movie_2"", ""advertising_agencies"", ""boat_1"", ""video_game"", ""bbc_channels""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_13"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""car_road_race"", ""sql"": ""SELECT\n  T1.Winning_team\nFROM race AS T1\nGROUP BY\n  T1.Winning_team\nHAVING\n  COUNT(T1.Winning_team) > 1;"", ""top_databases"": [""car_racing"", ""university_rank"", ""car_road_race""]}]",True,institution_sports,retrieval_generation_error,"{('car_road_race', 'race')}","{'car_road_race', 'advertising_agencies', 'university_rank', 'video_game', 'institution_sports', 'car_racing', 'movie_2', 'bbc_channels', 'boat_1', 'aan_1'}",True,car_road_race,No error,"{('car_road_race', 'race')}","{'car_road_race', 'car_racing', 'university_rank'}",,
+581,How many customers have bought each food?,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,"SELECT T1.food ,  count(DISTINCT T3.CustomerId) FROM goods AS T1 JOIN items AS T2 ON T1.Id  =  T2.Item JOIN receipts AS T3 ON T2.Receipt  =  T3.ReceiptNumber GROUP BY T1.food","SELECT
+  T1.Dish_Name,
+  COUNT(DISTINCT T1.Customer_ID)
+FROM customer_order AS T1
+GROUP BY
+  T1.Dish_Name;",no such table: customer_order,"SELECT
+  T3.Food,
+  COUNT(DISTINCT T1.CustomerId)
+FROM receipts AS T1
+INNER JOIN items AS T2
+  ON T1.ReceiptNumber = T2.Receipt
+INNER JOIN goods AS T3
+  ON T2.Item = T3.Id
+GROUP BY
+  T3.Food;",,1,"[""bakery_1""]","[""restaurant_bills"", ""bakery_1"", ""e_commerce"", ""bbc_channels"", ""tv_shows"", ""advertising_agencies"", ""video_game"", ""movie_2""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: customer_order"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.Dish_Name,\n  COUNT(DISTINCT T1.Customer_ID)\nFROM customer_order AS T1\nGROUP BY\n  T1.Dish_Name;"", ""top_databases"": [""restaurant_bills"", ""bakery_1"", ""e_commerce"", ""bbc_channels"", ""tv_shows"", ""advertising_agencies"", ""video_game"", ""movie_2""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T3.Food,\n  COUNT(DISTINCT T1.CustomerId)\nFROM receipts AS T1\nINNER JOIN items AS T2\n  ON T1.ReceiptNumber = T2.Receipt\nINNER JOIN goods AS T3\n  ON T2.Item = T3.Id\nGROUP BY\n  T3.Food;"", ""top_databases"": [""bakery_1""]}]",True,restaurant_bills,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'bakery_1', 'video_game', 'restaurant_bills', 'bbc_channels', 'tv_shows', 'movie_2'}",True,bakery_1,No error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}",{'bakery_1'},,
+590,Give me a list of all the distinct items bought by the customer number 15.,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT DISTINCT T1.item FROM items AS T1 JOIN receipts AS T2 ON T1.receipt  =  T2.ReceiptNumber WHERE T2.CustomerId  =  15,"SELECT DISTINCT
+  T3.product_name
+FROM Orders AS T1
+INNER JOIN Order_Items AS T2
+  ON T1.order_id = T2.order_id
+INNER JOIN Products AS T3
+  ON T2.product_id = T3.product_id
+WHERE
+  T1.customer_id = 15;",no such table: Orders,"SELECT DISTINCT
+  T3.Food,
+  T3.Flavor
+FROM customers AS T1
+INNER JOIN receipts AS T2
+  ON T1.Id = T2.CustomerId
+INNER JOIN items AS T4
+  ON T2.ReceiptNumber = T4.Receipt
+INNER JOIN goods AS T3
+  ON T4.Item = T3.Id
+WHERE
+  T1.Id = 15;","Result mismatch:
+gold=[('70-TU',), ('25-STR-9',), ('70-GON',), ('90-LEM-11',), ('90-APR-PF',), ('70-LEM',), ('70-M-CH-DZ',), ('90-APP-11',), ('45-VA',), ('51-ATW',), ('90-CH-PF',), ('90-BLK-PF',), ('20-CA-7.5',), ('51-BC',), ('90-BER-11',)]
+generated=[('Cookie', 'Tuile'), ('Cake', 'Strawberry'), ('Cookie', 'Gongolais'), ('Tart', 'Lemon'), ('Tart', 'Apricot'), ('Cookie', 'Lemon'), ('Meringue', 'Chocolate'), ('Tart', 'Apple'), ('Eclair', 'Vanilla'), ('Twist', 'Almond'), ('Tart', 'Chocolate'), ('Tart', 'Blackberry'), ('Cake', 'Casino'), ('Bear Claw', 'Almond'), ('Tart', 'Berry')]",0,"[""bakery_1""]","[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""video_game"", ""boat_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Orders"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT DISTINCT\n  T3.product_name\nFROM Orders AS T1\nINNER JOIN Order_Items AS T2\n  ON T1.order_id = T2.order_id\nINNER JOIN Products AS T3\n  ON T2.product_id = T3.product_id\nWHERE\n  T1.customer_id = 15;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""video_game"", ""boat_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_8"", ""result"": 0, ""error"": ""Result mismatch:\ngold=[('70-TU',), ('25-STR-9',), ('70-GON',), ('90-LEM-11',), ('90-APR-PF',), ('70-LEM',), ('70-M-CH-DZ',), ('90-APP-11',), ('45-VA',), ('51-ATW',), ('90-CH-PF',), ('90-BLK-PF',), ('20-CA-7.5',), ('51-BC',), ('90-BER-11',)]\ngenerated=[('Cookie', 'Tuile'), ('Cake', 'Strawberry'), ('Cookie', 'Gongolais'), ('Tart', 'Lemon'), ('Tart', 'Apricot'), ('Cookie', 'Lemon'), ('Meringue', 'Chocolate'), ('Tart', 'Apple'), ('Eclair', 'Vanilla'), ('Twist', 'Almond'), ('Tart', 'Chocolate'), ('Tart', 'Blackberry'), ('Cake', 'Casino'), ('Bear Claw', 'Almond'), ('Tart', 'Berry')]"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT DISTINCT\n  T3.Food,\n  T3.Flavor\nFROM customers AS T1\nINNER JOIN receipts AS T2\n  ON T1.Id = T2.CustomerId\nINNER JOIN items AS T4\n  ON T2.ReceiptNumber = T4.Receipt\nINNER JOIN goods AS T3\n  ON T4.Item = T3.Id\nWHERE\n  T1.Id = 15;"", ""top_databases"": [""bakery_1""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts')}","{'advertising_agencies', 'e_commerce', 'bakery_1', 'video_game', 'restaurant_bills', 'boat_1'}",True,bakery_1,semantic_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts')}",{'bakery_1'},,Successful retrieval and recorded result mismatch
+600,What is the item that was bought the least number of times?,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT item FROM items GROUP BY item ORDER BY count(*) LIMIT 1,"SELECT
+  T2.product_name
+FROM Order_Items AS T1
+INNER JOIN Products AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T2.product_name
+ORDER BY
+  COUNT(T1.product_id) ASC
+LIMIT 1;",no such table: Order_Items,"SELECT
+  T2.Food
+FROM items AS T1
+INNER JOIN goods AS T2
+  ON T1.Item = T2.Id
+GROUP BY
+  T2.Food
+ORDER BY
+  COUNT(T1.Item) ASC
+LIMIT 1;","Result mismatch:
+gold=[('50-CH',)]
+generated=[('Pie',)]",0,"[""bakery_1""]","[""e_commerce"", ""bakery_1"", ""video_game"", ""restaurant_bills"", ""government_shift"", ""bike_racing"", ""advertising_agencies""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Order_Items"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T2.product_name\nFROM Order_Items AS T1\nINNER JOIN Products AS T2\n  ON T1.product_id = T2.product_id\nGROUP BY\n  T2.product_name\nORDER BY\n  COUNT(T1.product_id) ASC\nLIMIT 1;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""video_game"", ""restaurant_bills"", ""government_shift"", ""bike_racing"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_9"", ""result"": 0, ""error"": ""Result mismatch:\ngold=[('50-CH',)]\ngenerated=[('Pie',)]"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T2.Food\nFROM items AS T1\nINNER JOIN goods AS T2\n  ON T1.Item = T2.Id\nGROUP BY\n  T2.Food\nORDER BY\n  COUNT(T1.Item) ASC\nLIMIT 1;"", ""top_databases"": [""bakery_1""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills'}",True,bakery_1,semantic_error,"{('bakery_1', 'items')}",{'bakery_1'},,Successful retrieval and recorded result mismatch
+601,Which item was bought the fewest times?,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT item FROM items GROUP BY item ORDER BY count(*) LIMIT 1,"SELECT
+  T1.product_name
+FROM Products AS T1
+JOIN Order_Items AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T1.product_name
+ORDER BY
+  COUNT(T2.order_item_id) ASC
+LIMIT 1;",no such table: Products,"SELECT
+  T2.Food
+FROM items AS T1
+JOIN goods AS T2
+  ON T1.Item = T2.Id
+GROUP BY
+  T2.Id
+ORDER BY
+  COUNT(T1.Item) ASC
+LIMIT 1;","Result mismatch:
+gold=[('50-CH',)]
+generated=[('Croissant',)]",0,"[""bakery_1""]","[""e_commerce"", ""bakery_1"", ""video_game"", ""restaurant_bills"", ""cre_Doc_Workflow"", ""aan_1"", ""government_shift"", ""bike_racing""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Products"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.product_name\nFROM Products AS T1\nJOIN Order_Items AS T2\n  ON T1.product_id = T2.product_id\nGROUP BY\n  T1.product_name\nORDER BY\n  COUNT(T2.order_item_id) ASC\nLIMIT 1;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""video_game"", ""restaurant_bills"", ""cre_Doc_Workflow"", ""aan_1"", ""government_shift"", ""bike_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 0, ""error"": ""Result mismatch:\ngold=[('50-CH',)]\ngenerated=[('Croissant',)]"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T2.Food\nFROM items AS T1\nJOIN goods AS T2\n  ON T1.Item = T2.Id\nGROUP BY\n  T2.Id\nORDER BY\n  COUNT(T1.Item) ASC\nLIMIT 1;"", ""top_databases"": [""bakery_1""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'government_shift', 'bike_racing', 'bakery_1', 'video_game', 'cre_doc_workflow', 'restaurant_bills', 'aan_1'}",True,bakery_1,semantic_error,"{('bakery_1', 'items')}",{'bakery_1'},,Successful retrieval and recorded result mismatch
+617,Which date corresponds to when a customer purchased a good costing over 15 dollars?,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT DISTINCT T1.date FROM receipts AS T1 JOIN items AS T2 ON T1.ReceiptNumber  =  T2.receipt JOIN goods AS T3 ON T2.item  =  T3.id WHERE T3.price  >  15,"SELECT
+  T1.date_order_placed
+FROM Orders AS T1
+INNER JOIN Order_Items AS T2
+  ON T1.order_id = T2.order_id
+INNER JOIN Products AS T3
+  ON T2.product_id = T3.product_id
+WHERE
+  T3.product_price > 15 AND T3.product_price IS NOT NULL;",no such table: Orders,"SELECT
+  T1.Date
+FROM receipts AS T1
+INNER JOIN items AS T2
+  ON T1.ReceiptNumber = T2.Receipt
+INNER JOIN goods AS T3
+  ON T2.Item = T3.Id
+WHERE
+  T3.Price > 15 AND T3.Price IS NOT NULL;","Result mismatch:
+gold=[('17-Oct-2007',), ('12-Oct-2007',), ('19-Oct-2007',), ('27-Oct-2007',), ('22-Oct-2007',), ('16-Oct-2007',), ('10-Oct-2007',), ('9-Oct-2007',), ('21-Oct-2007',), ('7-Oct-2007',), ('20-Oct-2007',), ('23-Oct-2007',), ('31-Oct-2007',), ('3-Oct-2007',), ('14-Oct-2007',), ('4-Oct-2007',), ('18-Oct-2007',), ('6-Oct-2007',), ('15-Oct-2007',), ('25-Oct-2007',), ('8-Oct-2007',)]
+generated=[('17-Oct-2007',), ('12-Oct-2007',), ('12-Oct-2007',), ('12-Oct-2007',), ('12-Oct-2007',), ('12-Oct-2007',), ('19-Oct-2007',), ('19-Oct-2007',), ('19-Oct-2007',), ('19-Oct-2007',), ('27-Oct-2007',), ('22-Oct-2007',), ('22-Oct-2007',), ('16-Oct-2007',), ('16-Oct-2007',), ('16-Oct-2007',), ('10-Oct-2007',), ('10-Oct-2007',), ('10-Oct-2007',), ('9-Oct-2007',), ('9-Oct-2007',), ('21-Oct-2007',), ('21-Oct-2007',), ('7-Oct-2007',), ('7-Oct-2007',), ('7-Oct-2007',), ('20-Oct-2007',), ('23-Oct-2007',), ('23-Oct-2007',), ('23-Oct-2007',), ('31-Oct-2007',), ('3-Oct-2007',), ('14-Oct-2007',), ('4-Oct-2007',), ('4-Oct-2007',), ('4-Oct-2007',), ('4-Oct-2007',), ('18-Oct-2007',), ('6-Oct-2007',), ('15-Oct-2007',), ('15-Oct-2007',), ('25-Oct-2007',), ('8-Oct-2007',), ('8-Oct-2007',)]",0,"[""bakery_1""]","[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""bike_racing""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Orders"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.date_order_placed\nFROM Orders AS T1\nINNER JOIN Order_Items AS T2\n  ON T1.order_id = T2.order_id\nINNER JOIN Products AS T3\n  ON T2.product_id = T3.product_id\nWHERE\n  T3.product_price > 15 AND T3.product_price IS NOT NULL;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""bike_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_8"", ""result"": 0, ""error"": ""Result mismatch:\ngold=[('17-Oct-2007',), ('12-Oct-2007',), ('19-Oct-2007',), ('27-Oct-2007',), ('22-Oct-2007',), ('16-Oct-2007',), ('10-Oct-2007',), ('9-Oct-2007',), ('21-Oct-2007',), ('7-Oct-2007',), ('20-Oct-2007',), ('23-Oct-2007',), ('31-Oct-2007',), ('3-Oct-2007',), ('14-Oct-2007',), ('4-Oct-2007',), ('18-Oct-2007',), ('6-Oct-2007',), ('15-Oct-2007',), ('25-Oct-2007',), ('8-Oct-2007',)]\ngenerated=[('17-Oct-2007',), ('12-Oct-2007',), ('12-Oct-2007',), ('12-Oct-2007',), ('12-Oct-2007',), ('12-Oct-2007',), ('19-Oct-2007',), ('19-Oct-2007',), ('19-Oct-2007',), ('19-Oct-2007',), ('27-Oct-2007',), ('22-Oct-2007',), ('22-Oct-2007',), ('16-Oct-2007',), ('16-Oct-2007',), ('16-Oct-2007',), ('10-Oct-2007',), ('10-Oct-2007',), ('10-Oct-2007',), ('9-Oct-2007',), ('9-Oct-2007',), ('21-Oct-2007',), ('21-Oct-2007',), ('7-Oct-2007',), ('7-Oct-2007',), ('7-Oct-2007',), ('20-Oct-2007',), ('23-Oct-2007',), ('23-Oct-2007',), ('23-Oct-2007',), ('31-Oct-2007',), ('3-Oct-2007',), ('14-Oct-2007',), ('4-Oct-2007',), ('4-Oct-2007',), ('4-Oct-2007',), ('4-Oct-2007',), ('18-Oct-2007',), ('6-Oct-2007',), ('15-Oct-2007',), ('15-Oct-2007',), ('25-Oct-2007',), ('8-Oct-2007',), ('8-Oct-2007',)]"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.Date\nFROM receipts AS T1\nINNER JOIN items AS T2\n  ON T1.ReceiptNumber = T2.Receipt\nINNER JOIN goods AS T3\n  ON T2.Item = T3.Id\nWHERE\n  T3.Price > 15 AND T3.Price IS NOT NULL;"", ""top_databases"": [""bakery_1""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'bike_racing', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",True,bakery_1,semantic_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}",{'bakery_1'},,Successful retrieval and recorded result mismatch
+647,"Give the customer id of the customer that made the most purchases, as well as the number of purchases made.",bakery_1,SPIDER,TEST,ragfusion_entity,RISR,"SELECT CustomerId ,  count(*) FROM receipts GROUP BY CustomerId ORDER BY count(*) DESC LIMIT 1","SELECT
+  T1.customer_id,
+  COUNT(T1.order_id) AS number_of_purchases
+FROM Orders AS T1
+GROUP BY
+  T1.customer_id
+ORDER BY
+  number_of_purchases DESC
+LIMIT 1;",no such table: Orders,"SELECT
+  T1.CustomerId,
+  COUNT(T1.ReceiptNumber)
+FROM receipts AS T1
+GROUP BY
+  T1.CustomerId
+ORDER BY
+  COUNT(T1.ReceiptNumber) DESC
+LIMIT 1;",,1,"[""bakery_1"", ""restaurant_bills""]","[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""government_shift"", ""bike_racing"", ""boat_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Orders"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.customer_id,\n  COUNT(T1.order_id) AS number_of_purchases\nFROM Orders AS T1\nGROUP BY\n  T1.customer_id\nORDER BY\n  number_of_purchases DESC\nLIMIT 1;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""government_shift"", ""bike_racing"", ""boat_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_9"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.CustomerId,\n  COUNT(T1.ReceiptNumber)\nFROM receipts AS T1\nGROUP BY\n  T1.CustomerId\nORDER BY\n  COUNT(T1.ReceiptNumber) DESC\nLIMIT 1;"", ""top_databases"": [""bakery_1"", ""restaurant_bills""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'receipts')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bike_racing', 'bakery_1', 'restaurant_bills', 'boat_1'}",True,bakery_1,No error,"{('bakery_1', 'receipts')}","{'bakery_1', 'restaurant_bills'}",,
+668,Find the ids of customers who have spent more than 150 dollars in total.,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT T3.CustomerId FROM goods AS T1 JOIN items AS T2 ON T1.id  =  T2.item JOIN receipts AS T3 ON T2.receipt  =  T3.ReceiptNumber GROUP BY T3.CustomerId HAVING sum(T1.price)  >  150,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+INNER JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,"SELECT
+  T1.CustomerId
+FROM receipts AS T1
+JOIN items AS T2
+  ON T1.ReceiptNumber = T2.Receipt
+JOIN goods AS T3
+  ON T2.Item = T3.Id
+WHERE
+  T3.Price IS NOT NULL
+GROUP BY
+  T1.CustomerId
+HAVING
+  SUM(T3.Price) > 150;",,1,"[""restaurant_bills"", ""bakery_1""]","[""restaurant_bills"", ""e_commerce"", ""bakery_1"", ""advertising_agencies"", ""movie_2"", ""bike_racing"", ""aan_1"", ""bbc_channels"", ""government_shift""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Orders"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.customer_id\nFROM Customers AS T1\nINNER JOIN Orders AS T2\n  ON T1.customer_id = T2.customer_id\nINNER JOIN Order_Items AS T3\n  ON T2.order_id = T3.order_id\nINNER JOIN Products AS T4\n  ON T3.product_id = T4.product_id\nWHERE\n  T4.product_price IS NOT NULL\nGROUP BY\n  T1.customer_id\nHAVING\n  SUM(T4.product_price) > 150;"", ""top_databases"": [""restaurant_bills"", ""e_commerce"", ""bakery_1"", ""advertising_agencies"", ""movie_2"", ""bike_racing"", ""aan_1"", ""bbc_channels"", ""government_shift""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_12"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.CustomerId\nFROM receipts AS T1\nJOIN items AS T2\n  ON T1.ReceiptNumber = T2.Receipt\nJOIN goods AS T3\n  ON T2.Item = T3.Id\nWHERE\n  T3.Price IS NOT NULL\nGROUP BY\n  T1.CustomerId\nHAVING\n  SUM(T3.Price) > 150;"", ""top_databases"": [""restaurant_bills"", ""bakery_1""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'bike_racing', 'government_shift', 'bakery_1', 'restaurant_bills', 'movie_2', 'bbc_channels', 'aan_1'}",True,bakery_1,No error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'bakery_1', 'restaurant_bills'}",,
+669,What are the ids of customers who have spent over 150 dollars in total?,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT T3.CustomerId FROM goods AS T1 JOIN items AS T2 ON T1.id  =  T2.item JOIN receipts AS T3 ON T2.receipt  =  T3.ReceiptNumber GROUP BY T3.CustomerId HAVING sum(T1.price)  >  150,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+INNER JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,SELECT T1.Id FROM customers AS T1 JOIN receipts AS T2 ON T1.Id = T2.CustomerId JOIN items AS T3 ON T2.ReceiptNumber = T3.Receipt JOIN goods AS T4 ON T3.Item = T4.Id WHERE T4.Price IS NOT NULL AND T3.Ordinal IS NOT NULL GROUP BY T1.Id HAVING SUM(T4.Price * T3.Ordinal) > 150,"Result mismatch:
+gold=[(1,), (6,), (7,), (8,)]
+generated=[(1,), (2,), (4,), (5,), (6,), (7,), (8,), (10,), (11,), (12,), (13,), (14,), (16,), (18,), (19,), (20,)]",0,"[""bakery_1"", ""restaurant_bills""]","[""e_commerce"", ""restaurant_bills"", ""bakery_1"", ""advertising_agencies"", ""bike_racing"", ""government_shift"", ""movie_2"", ""boat_1"", ""online_exams"", ""aan_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Orders"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.customer_id\nFROM Customers AS T1\nINNER JOIN Orders AS T2\n  ON T1.customer_id = T2.customer_id\nINNER JOIN Order_Items AS T3\n  ON T2.order_id = T3.order_id\nINNER JOIN Products AS T4\n  ON T3.product_id = T4.product_id\nWHERE\n  T4.product_price IS NOT NULL\nGROUP BY\n  T1.customer_id\nHAVING\n  SUM(T4.product_price) > 150;"", ""top_databases"": [""e_commerce"", ""restaurant_bills"", ""bakery_1"", ""advertising_agencies"", ""bike_racing"", ""government_shift"", ""movie_2"", ""boat_1"", ""online_exams"", ""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_13"", ""result"": 0, ""error"": ""Result mismatch:\ngold=[(1,), (6,), (7,), (8,)]\ngenerated=[(1,), (2,), (4,), (5,), (6,), (7,), (8,), (10,), (11,), (12,), (13,), (14,), (16,), (18,), (19,), (20,)]"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT T1.Id FROM customers AS T1 JOIN receipts AS T2 ON T1.Id = T2.CustomerId JOIN items AS T3 ON T2.ReceiptNumber = T3.Receipt JOIN goods AS T4 ON T3.Item = T4.Id WHERE T4.Price IS NOT NULL AND T3.Ordinal IS NOT NULL GROUP BY T1.Id HAVING SUM(T4.Price * T3.Ordinal) > 150"", ""top_databases"": [""bakery_1"", ""restaurant_bills""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'bike_racing', 'government_shift', 'bakery_1', 'online_exams', 'restaurant_bills', 'movie_2', 'boat_1', 'aan_1'}",True,bakery_1,semantic_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'bakery_1', 'restaurant_bills'}",,Successful retrieval and recorded result mismatch
+670,Find the ids of customers whose average spending for each good is above 5.,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT T3.CustomerId FROM goods AS T1 JOIN items AS T2 ON T1.id  =  T2.item JOIN receipts AS T3 ON T2.receipt  =  T3.ReceiptNumber GROUP BY T3.CustomerId HAVING avg(T1.price)  >  5,"SELECT DISTINCT
+  T1.customer_id
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+INNER JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id,
+  T4.product_id
+HAVING
+  AVG(T4.product_price) > 5;",no such table: Orders,"SELECT
+  T_CGS.customer_id
+FROM (
+  SELECT
+    T1.Id AS customer_id,
+    T4.Id AS good_id,
+    SUM(T4.Price) AS total_spending_on_good
+  FROM customers AS T1
+  JOIN receipts AS T2
+    ON T1.Id = T2.CustomerId
+  JOIN items AS T3
+    ON T2.ReceiptNumber = T3.Receipt
+  JOIN goods AS T4
+    ON T3.Item = T4.Id
+  WHERE
+    T4.Price IS NOT NULL
+  GROUP BY
+    T1.Id,
+    T4.Id
+) AS T_CGS
+GROUP BY
+  T_CGS.customer_id
+HAVING
+  AVG(T_CGS.total_spending_on_good) > 5;","Result mismatch:
+gold=[(4,), (10,)]
+generated=[(1,), (3,), (4,), (6,), (7,), (8,), (10,), (14,), (16,), (18,), (19,), (20,)]",0,"[""bakery_1"", ""restaurant_bills""]","[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""bike_racing"", ""government_shift""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Orders"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT DISTINCT\n  T1.customer_id\nFROM Customers AS T1\nINNER JOIN Orders AS T2\n  ON T1.customer_id = T2.customer_id\nINNER JOIN Order_Items AS T3\n  ON T2.order_id = T3.order_id\nINNER JOIN Products AS T4\n  ON T3.product_id = T4.product_id\nWHERE\n  T4.product_price IS NOT NULL\nGROUP BY\n  T1.customer_id,\n  T4.product_id\nHAVING\n  AVG(T4.product_price) > 5;"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""bike_racing"", ""government_shift""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_8"", ""result"": 0, ""error"": ""Result mismatch:\ngold=[(4,), (10,)]\ngenerated=[(1,), (3,), (4,), (6,), (7,), (8,), (10,), (14,), (16,), (18,), (19,), (20,)]"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T_CGS.customer_id\nFROM (\n  SELECT\n    T1.Id AS customer_id,\n    T4.Id AS good_id,\n    SUM(T4.Price) AS total_spending_on_good\n  FROM customers AS T1\n  JOIN receipts AS T2\n    ON T1.Id = T2.CustomerId\n  JOIN items AS T3\n    ON T2.ReceiptNumber = T3.Receipt\n  JOIN goods AS T4\n    ON T3.Item = T4.Id\n  WHERE\n    T4.Price IS NOT NULL\n  GROUP BY\n    T1.Id,\n    T4.Id\n) AS T_CGS\nGROUP BY\n  T_CGS.customer_id\nHAVING\n  AVG(T_CGS.total_spending_on_good) > 5;"", ""top_databases"": [""bakery_1"", ""restaurant_bills""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'bike_racing', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,bakery_1,semantic_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'bakery_1', 'restaurant_bills'}",,Successful retrieval and recorded result mismatch
+671,What are the ids of customers who spend more than 5 on average for each good?,bakery_1,SPIDER,TEST,ragfusion_entity,RISR,SELECT T3.CustomerId FROM goods AS T1 JOIN items AS T2 ON T1.id  =  T2.item JOIN receipts AS T3 ON T2.receipt  =  T3.ReceiptNumber GROUP BY T3.CustomerId HAVING avg(T1.price)  >  5,"SELECT
+  T1.customer_id
+FROM Orders AS T1
+JOIN Order_Items AS T2
+  ON T1.order_id = T2.order_id
+JOIN Products AS T3
+  ON T2.product_id = T3.product_id
+WHERE
+  T3.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  NOT EXISTS (
+    SELECT
+      1
+    FROM Orders AS T1a
+    JOIN Order_Items AS T2a
+      ON T1a.order_id = T2a.order_id
+    JOIN Products AS T3a
+      ON T2a.product_id = T3a.product_id
+    WHERE
+      T1a.customer_id = T1.customer_id AND T3a.product_price IS NOT NULL
+    GROUP BY
+      T2a.product_id
+    HAVING
+      AVG(T3a.product_price) <= 5
+  );",no such table: Orders,"SELECT
+  T1.Id
+FROM customers AS T1
+JOIN receipts AS T2
+  ON T1.Id = T2.CustomerId
+JOIN items AS T3
+  ON T2.ReceiptNumber = T3.Receipt
+JOIN goods AS T4
+  ON T3.Item = T4.Id
+WHERE
+  T4.Price IS NOT NULL
+GROUP BY
+  T1.Id
+HAVING
+  AVG(T4.Price) > 5;",,1,"[""bakery_1"", ""restaurant_bills""]","[""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""bike_racing"", ""government_shift"", ""boat_1"", ""aan_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Orders"", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.customer_id\nFROM Orders AS T1\nJOIN Order_Items AS T2\n  ON T1.order_id = T2.order_id\nJOIN Products AS T3\n  ON T2.product_id = T3.product_id\nWHERE\n  T3.product_price IS NOT NULL\nGROUP BY\n  T1.customer_id\nHAVING\n  NOT EXISTS (\n    SELECT\n      1\n    FROM Orders AS T1a\n    JOIN Order_Items AS T2a\n      ON T1a.order_id = T2a.order_id\n    JOIN Products AS T3a\n      ON T2a.product_id = T3a.product_id\n    WHERE\n      T1a.customer_id = T1.customer_id AND T3a.product_price IS NOT NULL\n    GROUP BY\n      T2a.product_id\n    HAVING\n      AVG(T3a.product_price) <= 5\n  );"", ""top_databases"": [""e_commerce"", ""bakery_1"", ""restaurant_bills"", ""advertising_agencies"", ""bike_racing"", ""government_shift"", ""boat_1"", ""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""bakery_1"", ""sql"": ""SELECT\n  T1.Id\nFROM customers AS T1\nJOIN receipts AS T2\n  ON T1.Id = T2.CustomerId\nJOIN items AS T3\n  ON T2.ReceiptNumber = T3.Receipt\nJOIN goods AS T4\n  ON T3.Item = T4.Id\nWHERE\n  T4.Price IS NOT NULL\nGROUP BY\n  T1.Id\nHAVING\n  AVG(T4.Price) > 5;"", ""top_databases"": [""bakery_1"", ""restaurant_bills""]}]",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'bike_racing', 'government_shift', 'bakery_1', 'restaurant_bills', 'boat_1', 'aan_1'}",True,bakery_1,No error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'bakery_1', 'restaurant_bills'}",,
+692,List all the driver names in ascending order of age.,car_racing,SPIDER,TEST,ragfusion_entity,RISR,SELECT Driver FROM driver ORDER BY Age ASC,"SELECT
+  Driver_Name
+FROM driver
+WHERE
+  Age IS NOT NULL
+ORDER BY
+  Age ASC;",no such column: Driver_Name,"SELECT
+  T1.Driver
+FROM driver AS T1
+WHERE
+  T1.Age IS NOT NULL
+ORDER BY
+  T1.Age ASC;",,1,"[""car_racing""]","[""car_road_race"", ""boat_1"", ""car_racing"", ""address_1"", ""tv_shows"", ""bbc_channels"", ""bike_racing""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such column: Driver_Name"", ""feedback"": """", ""db"": ""car_racing"", ""sql"": ""SELECT\n  Driver_Name\nFROM driver\nWHERE\n  Age IS NOT NULL\nORDER BY\n  Age ASC;"", ""top_databases"": [""car_road_race"", ""boat_1"", ""car_racing"", ""address_1"", ""tv_shows"", ""bbc_channels"", ""bike_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_9"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""car_racing"", ""sql"": ""SELECT\n  T1.Driver\nFROM driver AS T1\nWHERE\n  T1.Age IS NOT NULL\nORDER BY\n  T1.Age ASC;"", ""top_databases"": [""car_racing""]}]",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'address_1', 'bike_racing', 'car_racing', 'bbc_channels', 'tv_shows', 'boat_1'}",True,car_racing,No error,"{('car_racing', 'driver')}",{'car_racing'},,
+693,Sort the driver names by age in ascending order.,car_racing,SPIDER,TEST,ragfusion_entity,RISR,SELECT Driver FROM driver ORDER BY Age ASC,SELECT Driver_Name FROM driver WHERE Age IS NOT NULL ORDER BY Age ASC,no such column: Driver_Name,SELECT Driver FROM driver ORDER BY Age ASC,,1,"[""car_racing"", ""boat_1""]","[""boat_1"", ""car_road_race"", ""car_racing"", ""bbc_channels"", ""address_1"", ""tv_shows"", ""bike_racing"", ""cre_Doc_Workflow"", ""government_shift"", ""online_exams"", ""bakery_1"", ""advertising_agencies""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such column: Driver_Name"", ""feedback"": """", ""db"": ""car_racing"", ""sql"": ""SELECT Driver_Name FROM driver WHERE Age IS NOT NULL ORDER BY Age ASC"", ""top_databases"": [""boat_1"", ""car_road_race"", ""car_racing"", ""bbc_channels"", ""address_1"", ""tv_shows"", ""bike_racing"", ""cre_Doc_Workflow"", ""government_shift"", ""online_exams"", ""bakery_1"", ""advertising_agencies""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_16"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""car_racing"", ""sql"": ""SELECT Driver FROM driver ORDER BY Age ASC"", ""top_databases"": [""car_racing"", ""boat_1""]}]",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'advertising_agencies', 'address_1', 'bike_racing', 'government_shift', 'bakery_1', 'cre_doc_workflow', 'car_racing', 'online_exams', 'bbc_channels', 'tv_shows', 'boat_1'}",True,car_racing,No error,"{('car_racing', 'driver')}","{'car_racing', 'boat_1'}",,
+751,How many institutions are there for each type of affiliation?,institution_sports,SPIDER,TEST,ragfusion_entity,RISR,"SELECT Affiliation ,  COUNT(*) FROM institution GROUP BY Affiliation","SELECT
+  T1.Affiliation,
+  COUNT(T1.University_ID)
+FROM university AS T1
+GROUP BY
+  T1.Affiliation;",no such table: university,"SELECT
+  T1.Affiliation,
+  COUNT(T1.Institution_ID)
+FROM institution AS T1
+GROUP BY
+  T1.Affiliation;",,1,"[""aan_1"", ""institution_sports""]","[""institution_sports"", ""aan_1"", ""advertising_agencies"", ""university_rank"", ""restaurant_bills"", ""region_building"", ""boat_1"", ""address_1"", ""online_exams"", ""government_shift""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT\n  T1.Affiliation,\n  COUNT(T1.University_ID)\nFROM university AS T1\nGROUP BY\n  T1.Affiliation;"", ""top_databases"": [""institution_sports"", ""aan_1"", ""advertising_agencies"", ""university_rank"", ""restaurant_bills"", ""region_building"", ""boat_1"", ""address_1"", ""online_exams"", ""government_shift""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_13"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT\n  T1.Affiliation,\n  COUNT(T1.Institution_ID)\nFROM institution AS T1\nGROUP BY\n  T1.Affiliation;"", ""top_databases"": [""aan_1"", ""institution_sports""]}]",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'advertising_agencies', 'address_1', 'university_rank', 'government_shift', 'institution_sports', 'online_exams', 'region_building', 'restaurant_bills', 'boat_1', 'aan_1'}",True,institution_sports,No error,"{('institution_sports', 'institution')}","{'institution_sports', 'aan_1'}",,
+752,What is the most common type of affiliation for institutions?,institution_sports,SPIDER,TEST,ragfusion_entity,RISR,SELECT Affiliation FROM institution GROUP BY Affiliation ORDER BY COUNT(*) DESC LIMIT 1,SELECT T1.Affiliation FROM university AS T1 WHERE T1.Affiliation IS NOT NULL GROUP BY T1.Affiliation ORDER BY COUNT(T1.Affiliation) DESC LIMIT 1,no such table: university,"SELECT
+  T1.Affiliation
+FROM institution AS T1
+GROUP BY
+  T1.Affiliation
+ORDER BY
+  COUNT(T1.Affiliation) DESC
+LIMIT 1;",,1,"[""aan_1"", ""institution_sports""]","[""aan_1"", ""institution_sports"", ""advertising_agencies"", ""university_rank"", ""boat_1"", ""region_building"", ""restaurant_bills"", ""address_1"", ""government_shift"", ""bakery_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT T1.Affiliation FROM university AS T1 WHERE T1.Affiliation IS NOT NULL GROUP BY T1.Affiliation ORDER BY COUNT(T1.Affiliation) DESC LIMIT 1"", ""top_databases"": [""aan_1"", ""institution_sports"", ""advertising_agencies"", ""university_rank"", ""boat_1"", ""region_building"", ""restaurant_bills"", ""address_1"", ""government_shift"", ""bakery_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_13"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT\n  T1.Affiliation\nFROM institution AS T1\nGROUP BY\n  T1.Affiliation\nORDER BY\n  COUNT(T1.Affiliation) DESC\nLIMIT 1;"", ""top_databases"": [""aan_1"", ""institution_sports""]}]",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'advertising_agencies', 'address_1', 'university_rank', 'government_shift', 'bakery_1', 'institution_sports', 'region_building', 'restaurant_bills', 'boat_1', 'aan_1'}",True,institution_sports,No error,"{('institution_sports', 'institution')}","{'institution_sports', 'aan_1'}",,
+753,Return the most common type of affiliation across all institutions.,institution_sports,SPIDER,TEST,ragfusion_entity,RISR,SELECT Affiliation FROM institution GROUP BY Affiliation ORDER BY COUNT(*) DESC LIMIT 1,"SELECT
+  T1.Affiliation
+FROM university AS T1
+WHERE
+  T1.Affiliation IS NOT NULL
+GROUP BY
+  T1.Affiliation
+ORDER BY
+  COUNT(T1.Affiliation) DESC
+LIMIT 1;",no such table: university,"SELECT
+  T1.Affiliation
+FROM institution AS T1
+WHERE
+  T1.Affiliation IS NOT NULL
+GROUP BY
+  T1.Affiliation
+ORDER BY
+  COUNT(T1.Affiliation) DESC
+LIMIT 1;",,1,"[""aan_1"", ""institution_sports""]","[""aan_1"", ""university_rank"", ""institution_sports"", ""government_shift"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""restaurant_bills"", ""boat_1"", ""address_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT\n  T1.Affiliation\nFROM university AS T1\nWHERE\n  T1.Affiliation IS NOT NULL\nGROUP BY\n  T1.Affiliation\nORDER BY\n  COUNT(T1.Affiliation) DESC\nLIMIT 1;"", ""top_databases"": [""aan_1"", ""university_rank"", ""institution_sports"", ""government_shift"", ""advertising_agencies"", ""cre_Doc_Workflow"", ""restaurant_bills"", ""boat_1"", ""address_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_12"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT\n  T1.Affiliation\nFROM institution AS T1\nWHERE\n  T1.Affiliation IS NOT NULL\nGROUP BY\n  T1.Affiliation\nORDER BY\n  COUNT(T1.Affiliation) DESC\nLIMIT 1;"", ""top_databases"": [""aan_1"", ""institution_sports""]}]",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'advertising_agencies', 'government_shift', 'university_rank', 'address_1', 'cre_doc_workflow', 'institution_sports', 'restaurant_bills', 'boat_1', 'aan_1'}",True,institution_sports,No error,"{('institution_sports', 'institution')}","{'institution_sports', 'aan_1'}",,
+768,"What is the maximum, average, and minimum enrollment for universities?",university_rank,SPIDER,TEST,ragfusion_entity,RISR,"SELECT max(enrollment) ,  avg(enrollment) ,  min(enrollment) FROM University","SELECT MAX(Enrollment), AVG(Enrollment), MIN(Enrollment) FROM institution WHERE Enrollment IS NOT NULL",no such table: institution,"SELECT
+  MAX(T1.Enrollment),
+  AVG(T1.Enrollment),
+  MIN(T1.Enrollment)
+FROM university AS T1
+WHERE
+  T1.Enrollment IS NOT NULL;",,1,"[""university_rank""]","[""institution_sports"", ""university_rank"", ""address_1"", ""online_exams"", ""aan_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: institution"", ""feedback"": """", ""db"": ""university_rank"", ""sql"": ""SELECT MAX(Enrollment), AVG(Enrollment), MIN(Enrollment) FROM institution WHERE Enrollment IS NOT NULL"", ""top_databases"": [""institution_sports"", ""university_rank"", ""address_1"", ""online_exams"", ""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_6"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""university_rank"", ""sql"": ""SELECT\n  MAX(T1.Enrollment),\n  AVG(T1.Enrollment),\n  MIN(T1.Enrollment)\nFROM university AS T1\nWHERE\n  T1.Enrollment IS NOT NULL;"", ""top_databases"": [""university_rank""]}]",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'online_exams', 'aan_1'}",True,university_rank,No error,"{('university_rank', 'university')}",{'university_rank'},,
+770,List team name for all universities with enrollments above the average.,university_rank,SPIDER,TEST,ragfusion_entity,RISR,SELECT team_name FROM University WHERE enrollment  >  (SELECT avg(enrollment) FROM University),"SELECT
+  T1.Team
+FROM institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(Enrollment)
+    FROM institution
+    WHERE
+      Enrollment IS NOT NULL
+  ) AND T1.Enrollment IS NOT NULL;",no such table: institution,"SELECT
+  T1.Team
+FROM institution_sports.institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(Enrollment)
+    FROM institution_sports.institution
+    WHERE
+      Enrollment IS NOT NULL
+  ) AND T1.Enrollment IS NOT NULL;",no such table: institution_sports.institution,0,"[""institution_sports"", ""university_rank"", ""address_1"", ""aan_1"", ""car_racing""]","[""institution_sports"", ""university_rank"", ""address_1"", ""aan_1"", ""car_racing""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: institution"", ""feedback"": """", ""db"": ""university_rank"", ""sql"": ""SELECT\n  T1.Team\nFROM institution AS T1\nWHERE\n  T1.Enrollment > (\n    SELECT\n      AVG(Enrollment)\n    FROM institution\n    WHERE\n      Enrollment IS NOT NULL\n  ) AND T1.Enrollment IS NOT NULL;"", ""top_databases"": [""institution_sports"", ""university_rank"", ""address_1"", ""aan_1"", ""car_racing""]}, {""stage"": ""scriptsmith"", ""action"": ""execute_failed_sliding_correction"", ""result"": 0, ""error"": ""no such table: institution_sports.institution"", ""feedback"": ""The error \""no such table: institution\"" occurs because the table `institution` is not directly accessible in the current database context.\n\nLooking at the provided database schema information:\n- The table `institution` exists, but it belongs to the `institution_sports` database.\n\nThe generated SQL query references `institution` without specifying its database. In a multi-database environment, if `institution_sports` is not the currently selected database, you need to qualify the table name with its database name.\n\n**Corrected approach (example):**\n\n1.  **If using `USE` statement:**\n    ```sql\n    USE institution_sports;\n    SELECT\n      T1.Team\n    FROM institution AS T1\n    WHERE\n      T1.Enrollment > (\n        SELECT\n          AVG(Enrollment)\n        FROM institution\n        WHERE\n          Enrollment IS NOT NULL\n      ) AND T1.Enrollment IS NOT NULL;\n    ```\n2.  **If qualifying table names:**\n    ```sql\n    SELECT\n      T1.Team\n    FROM institution_sports.institution AS T1\n    WHERE\n      T1.Enrollment > (\n        SELECT\n          AVG(Enrollment)\n        FROM institution_sports.institution\n        WHERE\n          Enrollment IS NOT NULL\n      ) AND T1.Enrollment IS NOT NULL;\n    ```\n\nThe error message indicates that the system failed to locate the `institution` table, implying that the database `institution_sports` was not the active database when the query was run."", ""db"": ""university_rank"", ""sql"": ""SELECT\n  T1.Team\nFROM institution_sports.institution AS T1\nWHERE\n  T1.Enrollment > (\n    SELECT\n      AVG(Enrollment)\n    FROM institution_sports.institution\n    WHERE\n      Enrollment IS NOT NULL\n  ) AND T1.Enrollment IS NOT NULL;"", ""top_databases"": [""institution_sports"", ""university_rank"", ""address_1"", ""aan_1"", ""car_racing""]}]",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",,
+771,What are the names of all teams from universities that have more people enrolled than average ?,university_rank,SPIDER,TEST,ragfusion_entity,RISR,select team_name from university where enrollment  >  (select avg(enrollment) from university),"SELECT
+  T1.Team
+FROM institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(Enrollment)
+    FROM institution
+  );",no such table: institution,"SELECT
+  T1.Team
+FROM institution_sports.institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(T2.Enrollment)
+    FROM institution_sports.institution AS T2
+    WHERE
+      T2.Enrollment IS NOT NULL
+  ) AND T1.Enrollment IS NOT NULL;",no such table: institution_sports.institution,0,"[""institution_sports"", ""university_rank"", ""address_1"", ""aan_1"", ""car_racing""]","[""institution_sports"", ""university_rank"", ""address_1"", ""aan_1"", ""car_racing""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: institution"", ""feedback"": """", ""db"": ""university_rank"", ""sql"": ""SELECT\n  T1.Team\nFROM institution AS T1\nWHERE\n  T1.Enrollment > (\n    SELECT\n      AVG(Enrollment)\n    FROM institution\n  );"", ""top_databases"": [""institution_sports"", ""university_rank"", ""address_1"", ""aan_1"", ""car_racing""]}, {""stage"": ""scriptsmith"", ""action"": ""execute_failed_sliding_correction"", ""result"": 0, ""error"": ""no such table: institution_sports.institution"", ""feedback"": ""The error `no such table: institution` indicates that the SQL engine cannot find a table named `institution` in the current database context.\n\n**Explanation of the Error:**\n\n1.  **Multiple Databases:** The `[Evidence]` and `[Database info]` sections show that there are multiple databases available (`institution_sports`, `university_rank`, `address_1`, etc.).\n2.  **Table Location:** The `institution` table, which contains the `Team` and `Enrollment` columns needed for the query, is located specifically within the `institution_sports` database.\n3.  **Missing Database Qualification:** The generated SQL query refers to the table simply as `institution`. When working with multiple databases, if `institution_sports` is not the default or currently selected database, the SQL engine won't automatically know where to find the `institution` table.\n\n**To fix the query, you would need to qualify the table name with its database name:**\n\n```sql\nSELECT\n  T1.Team\nFROM institution_sports.institution AS T1  -- Specify the database name here\nWHERE\n  T1.Enrollment > (\n    SELECT\n      AVG(Enrollment)\n    FROM institution_sports.institution -- And here\n  );\n```"", ""db"": ""university_rank"", ""sql"": ""SELECT\n  T1.Team\nFROM institution_sports.institution AS T1\nWHERE\n  T1.Enrollment > (\n    SELECT\n      AVG(T2.Enrollment)\n    FROM institution_sports.institution AS T2\n    WHERE\n      T2.Enrollment IS NOT NULL\n  ) AND T1.Enrollment IS NOT NULL;"", ""top_databases"": [""institution_sports"", ""university_rank"", ""address_1"", ""aan_1"", ""car_racing""]}]",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",,
+876,List names and colleges of all players in descending order of rank of the year.,video_game,SPIDER,TEST,ragfusion_entity,RISR,"SELECT Player_name ,  College FROM player ORDER BY Rank_of_the_year DESC","SELECT
+  T1.Team_Name,
+  T1.University_Name
+FROM university AS T1
+INNER JOIN overall_ranking AS T2
+  ON T1.University_ID = T2.University_ID
+WHERE
+  T2.Rank IS NOT NULL
+ORDER BY
+  T2.Rank DESC;",no such table: university,"SELECT
+  T1.Team_Name,
+  T1.University_Name
+FROM university AS T1
+INNER JOIN overall_ranking AS T2
+  ON T1.University_ID = T2.University_ID
+WHERE
+  T2.Rank IS NOT NULL
+ORDER BY
+  T2.Rank DESC;",no such table: university,0,"[""institution_sports"", ""university_rank"", ""aan_1"", ""car_racing"", ""address_1"", ""online_exams"", ""bike_racing""]","[""institution_sports"", ""university_rank"", ""aan_1"", ""car_racing"", ""address_1"", ""online_exams"", ""bike_racing""]",3,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": """", ""db"": ""video_game"", ""sql"": ""SELECT\n  T1.Team_Name,\n  T1.University_Name\nFROM university AS T1\nINNER JOIN overall_ranking AS T2\n  ON T1.University_ID = T2.University_ID\nWHERE\n  T2.Rank IS NOT NULL\nORDER BY\n  T2.Rank DESC;"", ""top_databases"": [""institution_sports"", ""university_rank"", ""aan_1"", ""car_racing"", ""address_1"", ""online_exams"", ""bike_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_9"", ""result"": 0, ""error"": ""no such table: institution"", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT\n  T1.Name AS Name,\n  T1.Name AS College\nFROM institution AS T1\nINNER JOIN Championship AS T2\n  ON T1.Institution_ID = T2.Institution_ID\nWHERE\n  T2.Number_of_Championships IS NOT NULL\nORDER BY\n  T2.Number_of_Championships DESC;"", ""top_databases"": [""institution_sports""]}, {""stage"": ""scriptsmith"", ""action"": ""execute_failed_sliding_correction"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": ""The error message `no such table: university` indicates that the database system could not find a table named `university` when executing the SQL query.\n\nBased on the provided schema information:\n\n1.  **Existence of `university` table:** The `university` table **does exist** within the `university_rank` database.\n    ```\n    Schema for university_rank:\n    Database: university_rank\n    Table: university\n    Columns:\n     - University_ID: INT\n     - University_Name: TEXT\n     - ...\n    ```\n2.  **Context of the error:** This type of error typically occurs when:\n    *   The table name is misspelled (not the case here, as it matches the schema).\n    *   The query is being executed against a different database where the `university` table does not exist, or the `university_rank` database has not been properly selected or attached.\n\n**Conclusion:**\n\nThe generated SQL query itself is syntactically correct and uses table names and columns as defined in the `university_rank` database schema. The error `no such table: university` is not a flaw in the SQL logic or structure, but rather an issue with the **database context** in which the query is being executed. The query expects to find the `university` table (and `overall_ranking`) in the currently active database, but it is evidently being run in an environment where `university_rank` is not the selected database, or it's not referenced correctly."", ""db"": ""video_game"", ""sql"": ""SELECT\n  T1.Team_Name,\n  T1.University_Name\nFROM university AS T1\nINNER JOIN overall_ranking AS T2\n  ON T1.University_ID = T2.University_ID\nWHERE\n  T2.Rank IS NOT NULL\nORDER BY\n  T2.Rank DESC;"", ""top_databases"": [""institution_sports"", ""university_rank"", ""aan_1"", ""car_racing"", ""address_1"", ""online_exams"", ""bike_racing""]}]",False,university_rank,retrieval_error,"{('video_game', 'player')}","{'address_1', 'university_rank', 'bike_racing', 'institution_sports', 'car_racing', 'online_exams', 'aan_1'}",False,university_rank,retrieval_error,"{('video_game', 'player')}","{'address_1', 'university_rank', 'bike_racing', 'institution_sports', 'car_racing', 'online_exams', 'aan_1'}",,
+877,"What are the names and colleges of all players, ordered by rank of year descending?",video_game,SPIDER,TEST,ragfusion_entity,RISR,"SELECT Player_name ,  College FROM player ORDER BY Rank_of_the_year DESC","SELECT
+  T1.name,
+  T3.name
+FROM Author AS T1
+JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+JOIN Affiliation AS T3
+  ON T2.affiliation_id = T3.affiliation_id
+JOIN Paper AS T4
+  ON T2.paper_id = T4.paper_id
+WHERE
+  T4.year IS NOT NULL
+ORDER BY
+  T4.year DESC;",no such table: Author,"SELECT
+  T1.Team_Name,
+  T1.University_Name
+FROM university AS T1
+JOIN overall_ranking AS T2
+  ON T1.University_ID = T2.University_ID
+ORDER BY
+  T2.Rank DESC;",no such table: university,0,"[""institution_sports"", ""university_rank"", ""aan_1"", ""address_1"", ""car_racing""]","[""institution_sports"", ""university_rank"", ""aan_1"", ""address_1"", ""car_racing""]",4,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Author"", ""feedback"": """", ""db"": ""video_game"", ""sql"": ""SELECT\n  T1.name,\n  T3.name\nFROM Author AS T1\nJOIN Author_list AS T2\n  ON T1.author_id = T2.author_id\nJOIN Affiliation AS T3\n  ON T2.affiliation_id = T3.affiliation_id\nJOIN Paper AS T4\n  ON T2.paper_id = T4.paper_id\nWHERE\n  T4.year IS NOT NULL\nORDER BY\n  T4.year DESC;"", ""top_databases"": [""institution_sports"", ""university_rank"", ""aan_1"", ""address_1"", ""car_racing""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_6"", ""result"": 0, ""error"": ""no such table: institution"", ""feedback"": """", ""db"": ""institution_sports"", ""sql"": ""SELECT T1.Team, T1.Name FROM institution AS T1 WHERE T1.Founded IS NOT NULL ORDER BY T1.Founded DESC"", ""top_databases"": [""institution_sports""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_2_topk_7"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": """", ""db"": ""university_rank"", ""sql"": ""SELECT T1.Team_Name, T1.University_Name FROM university AS T1 INNER JOIN overall_ranking AS T2 ON T1.University_ID = T2.University_ID ORDER BY T2.Rank DESC"", ""top_databases"": [""university_rank""]}, {""stage"": ""scriptsmith"", ""action"": ""execute_failed_sliding_correction"", ""result"": 0, ""error"": ""no such table: university"", ""feedback"": ""The generated SQL query is incorrect for several reasons, both technical (based on the error message) and semantic (based on the task description).\n\n1.  **\""No such table: Author\"" Error:**\n    *   The error message `no such table: Author` indicates that the database against which this query was executed does not contain a table named `Author`.\n    *   However, when examining the provided database schemas, the `aan_1` database **does** contain an `Author` table, along with `Author_list`, `Affiliation`, and `Paper`, which are all used in the query.\n    *   This implies that the SQL query was either executed against the **wrong database** (one of `institution_sports`, `university_rank`, `address_1`, or `car_racing`, none of which have an `Author` table) or the specific `aan_1` database was not properly loaded or selected in the execution environment. The query is written for the `aan_1` schema, but the execution environment did not match.\n\n2.  **Semantic Mismatch with the Task:**\n    *   **Task:** \""What are the names and colleges of all **players**, ordered by rank of year descending?\""\n    *   **Query Output:** The query selects `T1.name` (from `Author` table) and `T3.name` (from `Affiliation` table). It then orders by `T4.year` (from `Paper` table).\n    *   **Problem:**\n        *   The task is asking for \""players\"" and their \""colleges\"". The generated query retrieves \""authors\"" and their \""affiliations\"" from an academic paper database (`aan_1`). Authors are not players, and affiliations (in this context) are not necessarily \""colleges\"" in the sports sense implied by \""players\"".\n        *   The ordering by `T4.year` (paper year) does not correspond to \""rank of year descending\"" for players or colleges. The concept of \""rank of year\"" for a player or college is not directly represented in the `aan_1` schema, and `Paper.year` is semantically unrelated to a player's rank.\n    *   Based on the given schemas, information about \""players\"" might be found in tables like `driver` (from `car_racing`) or implicitly through `institution_sports` (student-athletes). \""Colleges\"" would be in `institution` (from `institution_sports`) or `university` (from `university_rank`). The query completely misses these relevant databases and tables.\n\nIn summary, the generated code uses tables from the `aan_1` database, which are semantically irrelevant to the task of finding \""players\"" and \""colleges\"". Additionally, the error message indicates a failure to find these `aan_1` tables, suggesting either an incorrect database was targeted for execution or the `aan_1` database was not properly configured in the execution environment."", ""db"": ""video_game"", ""sql"": ""SELECT\n  T1.Team_Name,\n  T1.University_Name\nFROM university AS T1\nJOIN overall_ranking AS T2\n  ON T1.University_ID = T2.University_ID\nORDER BY\n  T2.Rank DESC;"", ""top_databases"": [""institution_sports"", ""university_rank"", ""aan_1"", ""address_1"", ""car_racing""]}]",False,aan_1,retrieval_error,"{('video_game', 'player')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",False,university_rank,retrieval_error,"{('video_game', 'player')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",,
+902,How many authors do we have?,cre_Doc_Workflow,SPIDER,TEST,ragfusion_entity,RISR,SELECT count(*) FROM Authors,SELECT COUNT(author_id) FROM Author,no such table: Author,"SELECT
+  COUNT(author_name)
+FROM Authors;",,1,"[""cre_Doc_Workflow"", ""address_1"", ""advertising_agencies""]","[""aan_1"", ""cre_Doc_Workflow"", ""video_game"", ""bbc_channels"", ""tv_shows"", ""advertising_agencies"", ""institution_sports"", ""address_1"", ""online_exams"", ""region_building"", ""government_shift""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Author"", ""feedback"": """", ""db"": ""cre_Doc_Workflow"", ""sql"": ""SELECT COUNT(author_id) FROM Author"", ""top_databases"": [""aan_1"", ""cre_Doc_Workflow"", ""video_game"", ""bbc_channels"", ""tv_shows"", ""advertising_agencies"", ""institution_sports"", ""address_1"", ""online_exams"", ""region_building"", ""government_shift""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_14"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""cre_Doc_Workflow"", ""sql"": ""SELECT\n  COUNT(author_name)\nFROM Authors;"", ""top_databases"": [""cre_Doc_Workflow"", ""address_1"", ""advertising_agencies""]}]",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'advertising_agencies', 'address_1', 'government_shift', 'video_game', 'cre_doc_workflow', 'institution_sports', 'online_exams', 'region_building', 'bbc_channels', 'tv_shows', 'aan_1'}",True,cre_Doc_Workflow,No error,"{('cre_doc_workflow', 'authors')}","{'address_1', 'advertising_agencies', 'cre_doc_workflow'}",,
+903,Show all author names.,cre_Doc_Workflow,SPIDER,TEST,ragfusion_entity,RISR,SELECT author_name FROM Authors,SELECT name FROM Author;,no such table: Author,"SELECT
+  T1.author_name
+FROM Authors AS T1;",,1,"[""cre_Doc_Workflow"", ""address_1"", ""boat_1""]","[""aan_1"", ""cre_Doc_Workflow"", ""bbc_channels"", ""boat_1"", ""address_1"", ""video_game"", ""tv_shows"", ""car_racing"", ""online_exams"", ""e_commerce"", ""car_road_race""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Author"", ""feedback"": """", ""db"": ""cre_Doc_Workflow"", ""sql"": ""SELECT name FROM Author;"", ""top_databases"": [""aan_1"", ""cre_Doc_Workflow"", ""bbc_channels"", ""boat_1"", ""address_1"", ""video_game"", ""tv_shows"", ""car_racing"", ""online_exams"", ""e_commerce"", ""car_road_race""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_14"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""cre_Doc_Workflow"", ""sql"": ""SELECT\n  T1.author_name\nFROM Authors AS T1;"", ""top_databases"": [""cre_Doc_Workflow"", ""address_1"", ""boat_1""]}]",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'car_road_race', 'e_commerce', 'address_1', 'video_game', 'cre_doc_workflow', 'car_racing', 'online_exams', 'bbc_channels', 'tv_shows', 'boat_1', 'aan_1'}",True,cre_Doc_Workflow,No error,"{('cre_doc_workflow', 'authors')}","{'address_1', 'boat_1', 'cre_doc_workflow'}",,
+915,Show the names for authors with at least two documents.,cre_Doc_Workflow,SPIDER,TEST,ragfusion_entity,RISR,SELECT author_name FROM Documents GROUP BY author_name HAVING count(*)  >=  2,"SELECT
+  T1.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+GROUP BY
+  T1.author_id
+HAVING
+  COUNT(T2.paper_id) >= 2;",no such table: Author,"SELECT
+  T1.author_name
+FROM Authors AS T1
+INNER JOIN Documents AS T2
+  ON T1.author_name = T2.author_name
+GROUP BY
+  T1.author_name
+HAVING
+  COUNT(T2.document_id) >= 2;",,1,"[""cre_Doc_Workflow""]","[""aan_1"", ""cre_Doc_Workflow"", ""address_1"", ""movie_2"", ""tv_shows"", ""boat_1"", ""bbc_channels"", ""video_game""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such table: Author"", ""feedback"": """", ""db"": ""cre_Doc_Workflow"", ""sql"": ""SELECT\n  T1.name\nFROM Author AS T1\nINNER JOIN Author_list AS T2\n  ON T1.author_id = T2.author_id\nGROUP BY\n  T1.author_id\nHAVING\n  COUNT(T2.paper_id) >= 2;"", ""top_databases"": [""aan_1"", ""cre_Doc_Workflow"", ""address_1"", ""movie_2"", ""tv_shows"", ""boat_1"", ""bbc_channels"", ""video_game""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""cre_Doc_Workflow"", ""sql"": ""SELECT\n  T1.author_name\nFROM Authors AS T1\nINNER JOIN Documents AS T2\n  ON T1.author_name = T2.author_name\nGROUP BY\n  T1.author_name\nHAVING\n  COUNT(T2.document_id) >= 2;"", ""top_databases"": [""cre_Doc_Workflow""]}]",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'documents')}","{'address_1', 'video_game', 'cre_doc_workflow', 'movie_2', 'tv_shows', 'bbc_channels', 'boat_1', 'aan_1'}",True,cre_Doc_Workflow,No error,"{('cre_doc_workflow', 'documents')}",{'cre_doc_workflow'},,
+978,Show all invoice status codes and the number of invoices with each status.,advertising_agencies,SPIDER,TEST,ragfusion_entity,RISR,"SELECT invoice_status ,  count(*) FROM Invoices GROUP BY invoice_status","SELECT
+  T1.invoice_status_code,
+  COUNT(T1.invoice_number)
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code;",no such column: T1.invoice_status_code,"SELECT
+  T1.invoice_status,
+  COUNT(T1.invoice_id)
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status;",,1,"[""bakery_1"", ""advertising_agencies"", ""online_exams"", ""government_shift"", ""movie_2""]","[""advertising_agencies"", ""e_commerce"", ""restaurant_bills"", ""online_exams"", ""cre_Doc_Workflow"", ""bakery_1"", ""government_shift"", ""movie_2""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such column: T1.invoice_status_code"", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT\n  T1.invoice_status_code,\n  COUNT(T1.invoice_number)\nFROM Invoices AS T1\nGROUP BY\n  T1.invoice_status_code;"", ""top_databases"": [""advertising_agencies"", ""e_commerce"", ""restaurant_bills"", ""online_exams"", ""cre_Doc_Workflow"", ""bakery_1"", ""government_shift"", ""movie_2""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_10"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT\n  T1.invoice_status,\n  COUNT(T1.invoice_id)\nFROM Invoices AS T1\nGROUP BY\n  T1.invoice_status;"", ""top_databases"": [""bakery_1"", ""advertising_agencies"", ""online_exams"", ""government_shift"", ""movie_2""]}]",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'cre_doc_workflow', 'online_exams', 'restaurant_bills', 'movie_2'}",True,advertising_agencies,No error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'government_shift', 'bakery_1', 'online_exams', 'movie_2'}",,
+979,How many invoices are there for each status code?,advertising_agencies,SPIDER,TEST,ragfusion_entity,RISR,"SELECT invoice_status ,  count(*) FROM Invoices GROUP BY invoice_status","SELECT
+  T1.invoice_status_code,
+  COUNT(T1.invoice_number)
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code;",no such column: T1.invoice_status_code,"SELECT
+  T1.invoice_status,
+  COUNT(T1.invoice_id)
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status;",,1,"[""advertising_agencies"", ""bakery_1"", ""government_shift"", ""movie_2"", ""online_exams""]","[""bakery_1"", ""e_commerce"", ""restaurant_bills"", ""cre_Doc_Workflow"", ""advertising_agencies"", ""online_exams"", ""government_shift"", ""movie_2"", ""institution_sports"", ""car_racing"", ""university_rank""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such column: T1.invoice_status_code"", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT\n  T1.invoice_status_code,\n  COUNT(T1.invoice_number)\nFROM Invoices AS T1\nGROUP BY\n  T1.invoice_status_code;"", ""top_databases"": [""bakery_1"", ""e_commerce"", ""restaurant_bills"", ""cre_Doc_Workflow"", ""advertising_agencies"", ""online_exams"", ""government_shift"", ""movie_2"", ""institution_sports"", ""car_racing"", ""university_rank""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_14"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT\n  T1.invoice_status,\n  COUNT(T1.invoice_id)\nFROM Invoices AS T1\nGROUP BY\n  T1.invoice_status;"", ""top_databases"": [""advertising_agencies"", ""bakery_1"", ""government_shift"", ""movie_2"", ""online_exams""]}]",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'university_rank', 'bakery_1', 'cre_doc_workflow', 'institution_sports', 'online_exams', 'car_racing', 'restaurant_bills', 'movie_2'}",True,advertising_agencies,No error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'government_shift', 'bakery_1', 'online_exams', 'movie_2'}",,
+980,What is the invoice status code with most number of invoices.,advertising_agencies,SPIDER,TEST,ragfusion_entity,RISR,SELECT invoice_status FROM Invoices GROUP BY invoice_status ORDER BY count(*) DESC LIMIT 1,"SELECT
+  invoice_status_code
+FROM Invoices
+GROUP BY
+  invoice_status_code
+ORDER BY
+  COUNT(invoice_number) DESC
+LIMIT 1;",no such column: invoice_status_code,"SELECT
+  T1.invoice_status
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status
+ORDER BY
+  COUNT(T1.invoice_status) DESC
+LIMIT 1;",,1,"[""advertising_agencies"", ""bakery_1"", ""government_shift"", ""cre_Doc_Workflow"", ""restaurant_bills"", ""movie_2""]","[""advertising_agencies"", ""government_shift"", ""e_commerce"", ""restaurant_bills"", ""movie_2"", ""car_racing"", ""cre_Doc_Workflow"", ""online_exams"", ""video_game"", ""car_road_race"", ""bakery_1"", ""bike_racing"", ""boat_1"", ""address_1"", ""institution_sports"", ""tv_shows"", ""university_rank"", ""aan_1""]",2,False,False,"[{""stage"": ""initial_execution"", ""action"": ""execute_initial_sql"", ""result"": 0, ""error"": ""no such column: invoice_status_code"", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT\n  invoice_status_code\nFROM Invoices\nGROUP BY\n  invoice_status_code\nORDER BY\n  COUNT(invoice_number) DESC\nLIMIT 1;"", ""top_databases"": [""advertising_agencies"", ""government_shift"", ""e_commerce"", ""restaurant_bills"", ""movie_2"", ""car_racing"", ""cre_Doc_Workflow"", ""online_exams"", ""video_game"", ""car_road_race"", ""bakery_1"", ""bike_racing"", ""boat_1"", ""address_1"", ""institution_sports"", ""tv_shows"", ""university_rank"", ""aan_1""]}, {""stage"": ""sliding_window"", ""action"": ""attempt_1_topk_24"", ""result"": 1, ""error"": """", ""feedback"": """", ""db"": ""advertising_agencies"", ""sql"": ""SELECT\n  T1.invoice_status\nFROM Invoices AS T1\nGROUP BY\n  T1.invoice_status\nORDER BY\n  COUNT(T1.invoice_status) DESC\nLIMIT 1;"", ""top_databases"": [""advertising_agencies"", ""bakery_1"", ""government_shift"", ""cre_Doc_Workflow"", ""restaurant_bills"", ""movie_2""]}]",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'car_road_race', 'advertising_agencies', 'e_commerce', 'government_shift', 'bike_racing', 'address_1', 'bakery_1', 'video_game', 'cre_doc_workflow', 'university_rank', 'institution_sports', 'car_racing', 'online_exams', 'restaurant_bills', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",True,advertising_agencies,No error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'government_shift', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills', 'movie_2'}",,

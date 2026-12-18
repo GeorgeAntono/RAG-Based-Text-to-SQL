@@ -1,0 +1,1379 @@
+idx,question,db_id,dataset,split,rag_type,method,reference_sql,initial_sql,initial_error,repaired_sql,repair_error,correct_after,top_databases,initial_retrieval_success,initial_predicted_db,initial_error_bucket,initial_classified_gold_pairs,initial_classified_retrieval_pairs,repaired_retrieval_success,repaired_predicted_db,repaired_error_bucket,repaired_classified_gold_pairs,repaired_classified_retrieval_pairs,initial_error_evidence,repaired_error_evidence
+1,"What are the ids, first and last names of the customers who have ordered more than twice and have bought at least 3 items?",e_commerce,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.customer_id HAVING count(*)  >  2 INTERSECT SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id GROUP BY T1.customer_id HAVING count(*)  >= 3","SELECT
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+FROM customers AS T1
+JOIN receipts AS T2
+  ON T1.Id = T2.CustomerId
+JOIN items AS T3
+  ON T2.ReceiptNumber = T3.Receipt
+GROUP BY
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+HAVING
+  COUNT(DISTINCT T2.ReceiptNumber) > 2 AND COUNT(T3.Ordinal) >= 3;",no such table: receipts,"SELECT
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+FROM customers AS T1
+JOIN receipts AS T2
+  ON T1.Id = T2.CustomerId
+JOIN items AS T3
+  ON T2.ReceiptNumber = T3.Receipt
+GROUP BY
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+HAVING
+  COUNT(DISTINCT T2.ReceiptNumber) > 2 AND COUNT(T3.Ordinal) >= 3;",no such table: receipts,0,"['bakery_1', 'e_commerce', 'restaurant_bills']",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders'), ('e_commerce', 'customers')}","{'bakery_1', 'restaurant_bills', 'e_commerce'}",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders'), ('e_commerce', 'customers')}","{'bakery_1', 'restaurant_bills', 'e_commerce'}",,
+5,What are the dates of the earliest order and the dates of all orders with more than 1 item?,e_commerce,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT min(date_order_placed) FROM Orders UNION SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id HAVING count(*)  >  1,"SELECT
+  T1.Date
+FROM receipts AS T1
+WHERE
+  T1.Date IS NOT NULL
+ORDER BY
+  SUBSTR(T1.Date, 8, 4) || '-' || CASE SUBSTR(T1.Date, 4, 3)
+    WHEN 'Jan'
+    THEN '01'
+    WHEN 'Feb'
+    THEN '02'
+    WHEN 'Mar'
+    THEN '03'
+    WHEN 'Apr'
+    THEN '04'
+    WHEN 'May'
+    THEN '05'
+    WHEN 'Jun'
+    THEN '06'
+    WHEN 'Jul'
+    THEN '07'
+    WHEN 'Aug'
+    THEN '08'
+    WHEN 'Sep'
+    THEN '09'
+    WHEN 'Oct'
+    THEN '10'
+    WHEN 'Nov'
+    THEN '11'
+    WHEN 'Dec'
+    THEN '12'
+    ELSE '99'
+  END || '-' || SUBSTR(T1.Date, 1, 2) ASC
+LIMIT 1
+UNION ALL
+SELECT
+  T1.Date
+FROM receipts AS T1
+INNER JOIN items AS T2
+  ON T1.ReceiptNumber = T2.Receipt
+WHERE
+  T1.Date IS NOT NULL
+GROUP BY
+  T1.ReceiptNumber,
+  T1.Date
+HAVING
+  COUNT(T2.Ordinal) > 1;",ORDER BY clause should come after UNION ALL not before,"SELECT
+  T1.Date
+FROM receipts AS T1
+WHERE
+  T1.Date IS NOT NULL
+ORDER BY
+  SUBSTR(T1.Date, 8, 4) || '-' || CASE SUBSTR(T1.Date, 4, 3)
+    WHEN 'Jan'
+    THEN '01'
+    WHEN 'Feb'
+    THEN '02'
+    WHEN 'Mar'
+    THEN '03'
+    WHEN 'Apr'
+    THEN '04'
+    WHEN 'May'
+    THEN '05'
+    WHEN 'Jun'
+    THEN '06'
+    WHEN 'Jul'
+    THEN '07'
+    WHEN 'Aug'
+    THEN '08'
+    WHEN 'Sep'
+    THEN '09'
+    WHEN 'Oct'
+    THEN '10'
+    WHEN 'Nov'
+    THEN '11'
+    WHEN 'Dec'
+    THEN '12'
+    ELSE '99'
+  END || '-' || SUBSTR(T1.Date, 1, 2) ASC
+LIMIT 1
+UNION ALL
+SELECT
+  T1.Date
+FROM receipts AS T1
+INNER JOIN items AS T2
+  ON T1.ReceiptNumber = T2.Receipt
+WHERE
+  T1.Date IS NOT NULL
+GROUP BY
+  T1.ReceiptNumber,
+  T1.Date
+HAVING
+  COUNT(T2.Ordinal) > 1;",ORDER BY clause should come after UNION ALL not before,0,"['bakery_1', 'e_commerce', 'boat_1', 'restaurant_bills']",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders')}","{'bakery_1', 'boat_1', 'restaurant_bills', 'e_commerce'}",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders')}","{'bakery_1', 'boat_1', 'restaurant_bills', 'e_commerce'}",,
+38,How many customers have placed any order?,e_commerce,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(DISTINCT customer_id) FROM Orders,"SELECT
+  COUNT(DISTINCT Customer_ID)
+FROM customer_order;",no such table: customer_order,"SELECT
+  COUNT(DISTINCT Customer_ID)
+FROM customer_order;",no such table: customer_order,0,"['advertising_agencies', 'restaurant_bills', 'e_commerce', 'bakery_1', 'government_shift']",True,restaurant_bills,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,restaurant_bills,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+39,How many different customers have ordered things?,e_commerce,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(DISTINCT customer_id) FROM Orders,"SELECT
+  COUNT(DISTINCT CustomerId)
+FROM receipts;",no such table: receipts,"SELECT
+  COUNT(DISTINCT CustomerId)
+FROM receipts;",no such table: receipts,0,"['bakery_1', 'restaurant_bills', 'e_commerce', 'government_shift', 'advertising_agencies']",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+139,List each gender and the corresponding number of students.,online_exams,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT Gender_MFU ,  COUNT(*) FROM Students GROUP BY Gender_MFU","SELECT
+  T1.Sex,
+  COUNT(T1.StuID)
+FROM Student AS T1
+WHERE
+  T1.Sex IS NOT NULL
+GROUP BY
+  T1.Sex;",no such table: Student,"SELECT
+  T1.Sex,
+  COUNT(T1.StuID)
+FROM Student AS T1
+WHERE
+  T1.Sex IS NOT NULL
+GROUP BY
+  T1.Sex;",no such table: Student,0,"['address_1', 'university_rank', 'institution_sports', 'online_exams']",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'online_exams', 'institution_sports'}",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'online_exams', 'institution_sports'}",,
+141,"List the last names of the students whose gender is ""F"" or ""M"".",online_exams,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT Last_Name FROM Students WHERE Gender_MFU  =  ""F"" OR Gender_MFU  =  ""M""",SELECT LName FROM Student WHERE Sex = 'F' OR Sex = 'M';,no such table: Student,SELECT LName FROM Student WHERE Sex = 'F' OR Sex = 'M';,no such table: Student,0,"['address_1', 'university_rank', 'online_exams', 'institution_sports']",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'online_exams', 'institution_sports'}",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'online_exams', 'institution_sports'}",,
+142,"Which students identify their gender as ""F"" or ""M""? Give me their last names.",online_exams,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT Last_Name FROM Students WHERE Gender_MFU  =  ""F"" OR Gender_MFU  =  ""M""","SELECT LName FROM Student WHERE Sex IN ('F', 'M')",no such table: Student,"SELECT LName FROM Student WHERE Sex IN ('F', 'M')",no such table: Student,0,"['address_1', 'online_exams', 'university_rank', 'institution_sports']",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'online_exams', 'university_rank', 'institution_sports'}",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'online_exams', 'university_rank', 'institution_sports'}",,
+191,List details of all the channel in alphabetical order .,government_shift,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,select channel_details from channels order by channel_details,"SELECT
+  T1.Channel_ID,
+  T1.Name,
+  T1.Analogue_terrestrial_channel,
+  T1.Digital_terrestrial_channel,
+  T1.Internet
+FROM bbc_channels.channel AS T1
+ORDER BY
+  T1.Name;",no such table: bbc_channels.channel,"SELECT
+  T1.Channel_ID,
+  T1.Name,
+  T1.Analogue_terrestrial_channel,
+  T1.Digital_terrestrial_channel,
+  T1.Internet
+FROM bbc_channels.channel AS T1
+ORDER BY
+  T1.Name;",no such table: bbc_channels.channel,0,"['bbc_channels', 'tv_shows', 'movie_2', 'aan_1', 'advertising_agencies']",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'movie_2', 'bbc_channels', 'aan_1'}",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'movie_2', 'bbc_channels', 'aan_1'}",,
+192,What is the list of channel details ordered alphabetically ?,government_shift,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,select channel_details from channels order by channel_details,"SELECT
+  Channel_ID,
+  Name,
+  Analogue_terrestrial_channel,
+  Digital_terrestrial_channel,
+  Internet
+FROM channel
+WHERE
+  Name IS NOT NULL
+ORDER BY
+  Name;",no such table: channel,"SELECT
+  Channel_ID,
+  Name,
+  Analogue_terrestrial_channel,
+  Digital_terrestrial_channel,
+  Internet
+FROM channel
+WHERE
+  Name IS NOT NULL
+ORDER BY
+  Name;",no such table: channel,0,"['tv_shows', 'bbc_channels', 'movie_2', 'advertising_agencies', 'aan_1']",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'movie_2', 'bbc_channels', 'aan_1'}",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'movie_2', 'bbc_channels', 'aan_1'}",,
+211,"Find all the customers whose name contains ""Kutch"".",government_shift,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT customer_details FROM customers WHERE customer_details LIKE ""%Kutch%""",SELECT Name FROM customer WHERE Name LIKE '%Kutch%',no such table: customer,SELECT Name FROM customer WHERE Name LIKE '%Kutch%',no such table: customer,0,"['bakery_1', 'restaurant_bills', 'e_commerce', 'advertising_agencies']",False,restaurant_bills,retrieval_error,"{('government_shift', 'customers')}","{'advertising_agencies', 'bakery_1', 'restaurant_bills', 'e_commerce'}",False,restaurant_bills,retrieval_error,"{('government_shift', 'customers')}","{'advertising_agencies', 'bakery_1', 'restaurant_bills', 'e_commerce'}",,
+212,"What are the details of the customers who have ""Kutch"" in part of their details?",government_shift,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT customer_details FROM customers WHERE customer_details LIKE ""%Kutch%""","SELECT
+  T1.*
+FROM Customers AS T1
+WHERE
+  (
+    T1.gender_code IS NOT NULL AND T1.gender_code LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_first_name IS NOT NULL AND T1.customer_first_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_middle_initial IS NOT NULL AND T1.customer_middle_initial LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_last_name IS NOT NULL AND T1.customer_last_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.email_address IS NOT NULL AND T1.email_address LIKE '%Kutch%'
+  )
+  OR (
+    T1.login_name IS NOT NULL AND T1.login_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.login_password IS NOT NULL AND T1.login_password LIKE '%Kutch%'
+  )
+  OR (
+    T1.phone_number IS NOT NULL AND T1.phone_number LIKE '%Kutch%'
+  )
+  OR (
+    T1.address_line_1 IS NOT NULL AND T1.address_line_1 LIKE '%Kutch%'
+  )
+  OR (
+    T1.town_city IS NOT NULL AND T1.town_city LIKE '%Kutch%'
+  )
+  OR (
+    T1.county IS NOT NULL AND T1.county LIKE '%Kutch%'
+  )
+  OR (
+    T1.country IS NOT NULL AND T1.country LIKE '%Kutch%'
+  );",no such column: T1.gender_code,"SELECT
+  T1.*
+FROM Customers AS T1
+WHERE
+  (
+    T1.gender_code LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_first_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_middle_initial LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_last_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.email_address LIKE '%Kutch%'
+  )
+  OR (
+    T1.login_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.login_password LIKE '%Kutch%'
+  )
+  OR (
+    T1.phone_number LIKE '%Kutch%'
+  )
+  OR (
+    T1.address_line_1 LIKE '%Kutch%'
+  )
+  OR (
+    T1.town_city LIKE '%Kutch%'
+  )
+  OR (
+    T1.county LIKE '%Kutch%'
+  )
+  OR (
+    T1.country LIKE '%Kutch%'
+);",no such column: T1.gender_code,0,"['bakery_1', 'e_commerce', 'restaurant_bills', 'address_1', 'government_shift']",True,e_commerce,retrieval_generation_error,"{('government_shift', 'customers')}","{'e_commerce', 'address_1', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('government_shift', 'customers')}","{'e_commerce', 'address_1', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+232,Count the number of customers.,restaurant_bills,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(*) FROM customer,"SELECT
+  COUNT(*)
+FROM customers;",no such table: customers,"SELECT
+  COUNT(*)
+FROM customers;",no such table: customers,0,"['bakery_1', 'restaurant_bills', 'advertising_agencies', 'e_commerce', 'government_shift', 'movie_2']",True,bakery_1,retrieval_generation_error,"{('restaurant_bills', 'customer')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills', 'movie_2'}",True,bakery_1,retrieval_generation_error,"{('restaurant_bills', 'customer')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills', 'movie_2'}",,
+265,How many countries do we have?,address_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(DISTINCT country) FROM City,"SELECT
+  COUNT(Country_Id)
+FROM country;",no such table: country,"SELECT
+  COUNT(Country_Id)
+FROM country;",no such table: country,0,"['region_building', 'car_racing', 'address_1', 'institution_sports', 'government_shift']",True,car_racing,retrieval_generation_error,"{('address_1', 'city')}","{'address_1', 'government_shift', 'institution_sports', 'car_racing', 'region_building'}",True,car_racing,retrieval_generation_error,"{('address_1', 'city')}","{'address_1', 'government_shift', 'institution_sports', 'car_racing', 'region_building'}",,
+266,Count the number of coutries.,address_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(DISTINCT country) FROM City,SELECT COUNT(DISTINCT T1.Nationality) FROM customer AS T1;,no such table: customer,SELECT COUNT(DISTINCT T1.Nationality) FROM customer AS T1;,no such table: customer,0,"['bakery_1', 'region_building', 'restaurant_bills', 'movie_2', 'boat_1', 'advertising_agencies']",False,restaurant_bills,retrieval_error,"{('address_1', 'city')}","{'advertising_agencies', 'bakery_1', 'region_building', 'restaurant_bills', 'movie_2', 'boat_1'}",False,restaurant_bills,retrieval_error,"{('address_1', 'city')}","{'advertising_agencies', 'bakery_1', 'region_building', 'restaurant_bills', 'movie_2', 'boat_1'}",,
+419,How many authors do we have?,aan_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(*) FROM Author,"SELECT
+  COUNT(author_id)
+FROM aan_1.Author;",no such table: aan_1.Author,"SELECT
+  COUNT(author_id)
+FROM aan_1.Author;",no such table: aan_1.Author,0,"['aan_1', 'cre_Doc_Workflow', 'address_1', 'advertising_agencies', 'institution_sports', 'movie_2']",True,aan_1,schema_error,"{('aan_1', 'author')}","{'advertising_agencies', 'address_1', 'cre_doc_workflow', 'institution_sports', 'movie_2', 'aan_1'}",True,aan_1,schema_error,"{('aan_1', 'author')}","{'advertising_agencies', 'address_1', 'cre_doc_workflow', 'institution_sports', 'movie_2', 'aan_1'}",no such table: aan_1.Author,no such table: aan_1.Author
+510,Count the number of races.,car_road_race,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(*) FROM race,"SELECT
+  COUNT(*)
+FROM car_road_race.race;",no such table: car_road_race.race,"SELECT
+  COUNT(*)
+FROM car_road_race.race;",no such table: car_road_race.race,0,"['car_racing', 'car_road_race', 'bike_racing', 'boat_1']",True,car_road_race,schema_error,"{('car_road_race', 'race')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",True,car_road_race,schema_error,"{('car_road_race', 'race')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",no such table: car_road_race.race,no such table: car_road_race.race
+524,"What are the names of drivers, ordered descending alphabetically?",car_road_race,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT Driver_Name FROM driver ORDER BY Driver_Name DESC,"SELECT
+  Driver
+FROM driver
+ORDER BY
+  Driver DESC;",no such column: Driver,"SELECT
+  Driver
+FROM driver
+ORDER BY
+  Driver DESC;",no such column: Driver,0,"['car_racing', 'car_road_race', 'boat_1', 'bike_racing', 'advertising_agencies']",True,car_racing,retrieval_generation_error,"{('car_road_race', 'driver')}","{'car_road_race', 'advertising_agencies', 'bike_racing', 'car_racing', 'boat_1'}",True,car_racing,retrieval_generation_error,"{('car_road_race', 'driver')}","{'car_road_race', 'advertising_agencies', 'bike_racing', 'car_racing', 'boat_1'}",,
+539,List the most common type of engine used by drivers.,car_road_race,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT Engine FROM driver GROUP BY Engine ORDER BY COUNT(*) DESC LIMIT 1,"SELECT
+  T1.Engine
+FROM car_road_race.driver AS T1
+WHERE
+  T1.Engine IS NOT NULL
+GROUP BY
+  T1.Engine
+ORDER BY
+  COUNT(T1.Engine) DESC
+LIMIT 1;",no such table: car_road_race.driver,"SELECT
+  T1.Engine
+FROM car_road_race.driver AS T1
+WHERE
+  T1.Engine IS NOT NULL
+GROUP BY
+  T1.Engine
+ORDER BY
+  COUNT(T1.Engine) DESC
+LIMIT 1;",no such table: car_road_race.driver,0,"['car_road_race', 'car_racing', 'boat_1', 'bike_racing']",True,car_road_race,schema_error,"{('car_road_race', 'driver')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",True,car_road_race,schema_error,"{('car_road_race', 'driver')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",no such table: car_road_race.driver,no such table: car_road_race.driver
+547,Find the teams that won more than once.,car_road_race,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT Winning_team FROM race GROUP BY Winning_team HAVING count(*)  >  1,"SELECT
+  T1.Team
+FROM institution AS T1
+INNER JOIN Championship AS T2
+  ON T1.Institution_ID = T2.Institution_ID
+WHERE
+  T2.Number_of_Championships IS NOT NULL AND T2.Number_of_Championships > 1;",no such table: institution,"SELECT
+  T1.Team
+FROM institution AS T1
+INNER JOIN Championship AS T2
+  ON T1.Institution_ID = T2.Institution_ID
+WHERE
+  T2.Number_of_Championships IS NOT NULL AND T2.Number_of_Championships > 1;",no such table: institution,0,"['institution_sports', 'car_racing', 'university_rank', 'car_road_race', 'boat_1', 'tv_shows']",True,institution_sports,retrieval_generation_error,"{('car_road_race', 'race')}","{'car_road_race', 'university_rank', 'institution_sports', 'car_racing', 'tv_shows', 'boat_1'}",True,institution_sports,retrieval_generation_error,"{('car_road_race', 'race')}","{'car_road_race', 'university_rank', 'institution_sports', 'car_racing', 'tv_shows', 'boat_1'}",,
+600,What is the item that was bought the least number of times?,bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT item FROM items GROUP BY item ORDER BY count(*) LIMIT 1,"SELECT
+  T2.product_name
+FROM Order_Items AS T1
+INNER JOIN Products AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T2.product_name
+ORDER BY
+  COUNT(T1.product_id) ASC
+LIMIT 1;",no such table: Order_Items,"SELECT
+  T2.product_name
+FROM Order_Items AS T1
+INNER JOIN Products AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T2.product_name
+ORDER BY
+  COUNT(T1.product_id) ASC
+LIMIT 1;",no such table: Order_Items,0,"['e_commerce', 'bakery_1', 'video_game', 'restaurant_bills', 'bike_racing', 'boat_1']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills', 'boat_1'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills', 'boat_1'}",,
+601,Which item was bought the fewest times?,bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT item FROM items GROUP BY item ORDER BY count(*) LIMIT 1,"SELECT
+  T1.product_name
+FROM Products AS T1
+JOIN Order_Items AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T1.product_id
+ORDER BY
+  COUNT(T2.product_id) ASC
+LIMIT 1;",no such table: Products,"SELECT
+  T1.product_name
+FROM Products AS T1
+JOIN Order_Items AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T1.product_id
+ORDER BY
+  COUNT(T2.product_id) ASC
+LIMIT 1;",no such table: Products,0,"['e_commerce', 'bakery_1', 'video_game', 'bike_racing', 'restaurant_bills']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills'}",,
+647,"Give the customer id of the customer that made the most purchases, as well as the number of purchases made.",bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT CustomerId ,  count(*) FROM receipts GROUP BY CustomerId ORDER BY count(*) DESC LIMIT 1","SELECT
+  T1.customer_id,
+  COUNT(T1.order_id) AS num_purchases
+FROM Orders AS T1
+GROUP BY
+  T1.customer_id
+ORDER BY
+  num_purchases DESC
+LIMIT 1;",no such table: Orders,"SELECT
+  T1.customer_id,
+  COUNT(T1.order_id) AS num_purchases
+FROM Orders AS T1
+GROUP BY
+  T1.customer_id
+ORDER BY
+  num_purchases DESC
+LIMIT 1;",no such table: Orders,0,"['bakery_1', 'e_commerce', 'restaurant_bills']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'receipts')}","{'bakery_1', 'restaurant_bills', 'e_commerce'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'receipts')}","{'bakery_1', 'restaurant_bills', 'e_commerce'}",,
+668,Find the ids of customers who have spent more than 150 dollars in total.,bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT T3.CustomerId FROM goods AS T1 JOIN items AS T2 ON T1.id  =  T2.item JOIN receipts AS T3 ON T2.receipt  =  T3.ReceiptNumber GROUP BY T3.CustomerId HAVING sum(T1.price)  >  150,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,0,"['restaurant_bills', 'bakery_1', 'e_commerce', 'advertising_agencies', 'government_shift']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+669,What are the ids of customers who have spent over 150 dollars in total?,bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT T3.CustomerId FROM goods AS T1 JOIN items AS T2 ON T1.id  =  T2.item JOIN receipts AS T3 ON T2.receipt  =  T3.ReceiptNumber GROUP BY T3.CustomerId HAVING sum(T1.price)  >  150,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+INNER JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+INNER JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,0,"['bakery_1', 'e_commerce', 'restaurant_bills', 'advertising_agencies', 'government_shift']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+689,Find the highest and lowest points of drivers.,car_racing,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT max(Points) ,  min(Points) FROM driver","SELECT T1.Points FROM driver AS T1 WHERE T1.Points IS NOT NULL AND T1.Points GLOB '[0-9]*' ORDER BY CAST(T1.Points AS INTEGER) DESC LIMIT 1
+UNION ALL
+SELECT T1.Points FROM driver AS T1 WHERE T1.Points IS NOT NULL AND T1.Points GLOB '[0-9]*' ORDER BY CAST(T1.Points AS INTEGER) ASC LIMIT 1;",ORDER BY clause should come after UNION ALL not before,"SELECT T1.Points FROM driver AS T1 WHERE T1.Points IS NOT NULL AND T1.Points GLOB '[0-9]*' ORDER BY CAST(T1.Points AS INTEGER) DESC LIMIT 1
+UNION ALL
+SELECT T1.Points FROM driver AS T1 WHERE T1.Points IS NOT NULL AND T1.Points GLOB '[0-9]*' ORDER BY CAST(T1.Points AS INTEGER) ASC LIMIT 1;",ORDER BY clause should come after UNION ALL not before,0,"['car_racing', 'car_road_race', 'boat_1', 'bike_racing']",True,car_racing,syntax_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",True,car_racing,syntax_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",ORDER BY clause should come after UNION ALL not before,ORDER BY clause should come after UNION ALL not before
+692,List all the driver names in ascending order of age.,car_racing,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT Driver FROM driver ORDER BY Age ASC,"SELECT
+  T1.Driver_Name
+FROM driver AS T1
+WHERE
+  T1.Age IS NOT NULL
+ORDER BY
+  T1.Age ASC;",no such column: T1.Driver_Name,"SELECT
+  T1.Driver_Name
+FROM driver AS T1
+WHERE
+  T1.Age IS NOT NULL
+ORDER BY
+  T1.Age ASC;",no such column: T1.Driver_Name,0,"['car_road_race', 'car_racing', 'boat_1']",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1'}",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1'}",,
+693,Sort the driver names by age in ascending order.,car_racing,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT Driver FROM driver ORDER BY Age ASC,"SELECT
+  Driver_Name
+FROM driver
+WHERE
+  Age IS NOT NULL
+ORDER BY
+  Age ASC;",no such column: Driver_Name,"SELECT
+  Driver_Name
+FROM driver
+WHERE
+  Age IS NOT NULL
+ORDER BY
+  Age ASC;",no such column: Driver_Name,0,"['car_road_race', 'car_racing', 'boat_1']",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1'}",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1'}",,
+750,What are different types of affiliations of institutions and the corresponding number of institutions?,institution_sports,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT Affiliation ,  COUNT(*) FROM institution GROUP BY Affiliation","SELECT
+  T1.Affiliation,
+  COUNT(T1.University_ID)
+FROM university AS T1
+WHERE
+  T1.Affiliation IS NOT NULL
+GROUP BY
+  T1.Affiliation;",no such table: university,"SELECT
+  T1.Affiliation,
+  COUNT(T1.University_ID)
+FROM university AS T1
+WHERE
+  T1.Affiliation IS NOT NULL
+GROUP BY
+  T1.Affiliation;",no such table: university,0,"['aan_1', 'university_rank', 'institution_sports']",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",,
+752,What is the most common type of affiliation for institutions?,institution_sports,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT Affiliation FROM institution GROUP BY Affiliation ORDER BY COUNT(*) DESC LIMIT 1,"SELECT T1.Affiliation
+FROM university AS T1
+WHERE T1.Affiliation IS NOT NULL
+GROUP BY T1.Affiliation
+ORDER BY COUNT(*) DESC
+LIMIT 1;",no such table: university,"SELECT T1.Affiliation
+FROM university AS T1
+WHERE T1.Affiliation IS NOT NULL
+GROUP BY T1.Affiliation
+ORDER BY COUNT(*) DESC
+LIMIT 1;",no such table: university,0,"['aan_1', 'institution_sports', 'university_rank']",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",,
+753,Return the most common type of affiliation across all institutions.,institution_sports,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT Affiliation FROM institution GROUP BY Affiliation ORDER BY COUNT(*) DESC LIMIT 1,"SELECT T1.Affiliation
+FROM university AS T1
+WHERE T1.Affiliation IS NOT NULL
+GROUP BY T1.Affiliation
+ORDER BY COUNT(T1.Affiliation) DESC
+LIMIT 1;",no such table: university,"SELECT T1.Affiliation
+FROM (
+    SELECT Affiliation FROM university WHERE Affiliation IS NOT NULL
+    UNION ALL
+    SELECT Affiliation FROM institution WHERE Affiliation IS NOT NULL
+) AS T1
+GROUP BY T1.Affiliation
+ORDER BY COUNT(T1.Affiliation) DESC
+LIMIT 1;",no such table: university,0,"['university_rank', 'aan_1', 'institution_sports']",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",True,"institution_sports,university_rank",cross_db_mixing_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",,
+767,What is the total number of universities located in Illinois or Ohio?,university_rank,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(*) FROM University WHERE state  =  'Illinois' OR state  =  'Ohio',"SELECT
+  COUNT(University_ID)
+FROM university_rank.university AS T1
+WHERE
+  T1.State = 'Illinois' OR T1.State = 'Ohio';",no such table: university_rank.university,"SELECT
+  COUNT(University_ID)
+FROM university_rank.university AS T1
+WHERE
+  T1.State = 'Illinois' OR T1.State = 'Ohio';",no such table: university_rank.university,0,"['university_rank', 'institution_sports', 'address_1', 'region_building']",True,university_rank,schema_error,"{('university_rank', 'university')}","{'institution_sports', 'university_rank', 'region_building', 'address_1'}",True,university_rank,schema_error,"{('university_rank', 'university')}","{'institution_sports', 'university_rank', 'region_building', 'address_1'}",no such table: university_rank.university,no such table: university_rank.university
+770,List team name for all universities with enrollments above the average.,university_rank,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT team_name FROM University WHERE enrollment  >  (SELECT avg(enrollment) FROM University),"SELECT
+  T1.Team
+FROM institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(T2.Enrollment)
+    FROM institution AS T2
+    WHERE
+      T2.Enrollment IS NOT NULL
+  ) AND T1.Enrollment IS NOT NULL;",no such table: institution,"SELECT
+  T1.Team
+FROM institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(T2.Enrollment)
+    FROM institution AS T2
+    WHERE
+      T2.Enrollment IS NOT NULL
+  ) AND T1.Enrollment IS NOT NULL;",no such table: institution,0,"['institution_sports', 'university_rank', 'aan_1', 'address_1', 'car_racing']",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",,
+771,What are the names of all teams from universities that have more people enrolled than average ?,university_rank,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,select team_name from university where enrollment  >  (select avg(enrollment) from university),SELECT Team FROM institution WHERE Enrollment > (SELECT AVG(Enrollment) FROM institution WHERE Enrollment IS NOT NULL) AND Enrollment IS NOT NULL;,no such table: institution,SELECT Team FROM institution WHERE Enrollment > (SELECT AVG(Enrollment) FROM institution WHERE Enrollment IS NOT NULL) AND Enrollment IS NOT NULL;,no such table: institution,0,"['institution_sports', 'university_rank', 'address_1', 'aan_1', 'car_racing']",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",,
+877,"What are the names and colleges of all players, ordered by rank of year descending?",video_game,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT Player_name ,  College FROM player ORDER BY Rank_of_the_year DESC","SELECT
+  T1.name,
+  T3.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+INNER JOIN Affiliation AS T3
+  ON T2.affiliation_id = T3.affiliation_id
+INNER JOIN Paper AS T4
+  ON T2.paper_id = T4.paper_id
+WHERE
+  T1.name IS NOT NULL AND T3.name IS NOT NULL AND T4.year IS NOT NULL
+ORDER BY
+  T4.year DESC;",no such table: Author,"SELECT
+  T1.name,
+  T3.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+INNER JOIN Affiliation AS T3
+  ON T2.affiliation_id = T3.affiliation_id
+INNER JOIN Paper AS T4
+  ON T2.paper_id = T4.paper_id
+WHERE
+  T1.name IS NOT NULL AND T3.name IS NOT NULL AND T4.year IS NOT NULL
+ORDER BY
+  T4.year DESC;",no such table: Author,0,"['institution_sports', 'university_rank', 'aan_1', 'address_1']",False,aan_1,retrieval_error,"{('video_game', 'player')}","{'institution_sports', 'university_rank', 'address_1', 'aan_1'}",False,aan_1,retrieval_error,"{('video_game', 'player')}","{'institution_sports', 'university_rank', 'address_1', 'aan_1'}",,
+902,How many authors do we have?,cre_Doc_Workflow,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT count(*) FROM Authors,"SELECT
+  COUNT(author_id)
+FROM Author;",no such table: Author,"SELECT
+  COUNT(author_id)
+FROM Author;",no such table: Author,0,"['aan_1', 'cre_Doc_Workflow', 'address_1', 'advertising_agencies', 'institution_sports', 'movie_2']",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'advertising_agencies', 'address_1', 'cre_doc_workflow', 'institution_sports', 'movie_2', 'aan_1'}",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'advertising_agencies', 'address_1', 'cre_doc_workflow', 'institution_sports', 'movie_2', 'aan_1'}",,
+903,Show all author names.,cre_Doc_Workflow,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT author_name FROM Authors,SELECT T1.name FROM Author AS T1,no such table: Author,SELECT T1.name FROM Author AS T1,no such table: Author,0,"['aan_1', 'cre_Doc_Workflow', 'address_1', 'boat_1', 'bbc_channels']",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'address_1', 'cre_doc_workflow', 'bbc_channels', 'boat_1', 'aan_1'}",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'address_1', 'cre_doc_workflow', 'bbc_channels', 'boat_1', 'aan_1'}",,
+914,What is the name of the author with most number of documents?,cre_Doc_Workflow,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT author_name FROM Documents GROUP BY author_name ORDER BY count(*) DESC LIMIT 1,"SELECT
+  T1.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+GROUP BY
+  T1.author_id
+ORDER BY
+  COUNT(T2.paper_id) DESC
+LIMIT 1;",no such table: Author,"SELECT
+  T1.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+GROUP BY
+  T1.author_id
+ORDER BY
+  COUNT(T2.paper_id) DESC
+LIMIT 1;",no such table: Author,0,"['aan_1', 'cre_Doc_Workflow', 'address_1', 'car_road_race', 'bike_racing']",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'documents')}","{'car_road_race', 'address_1', 'bike_racing', 'cre_doc_workflow', 'aan_1'}",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'documents')}","{'car_road_race', 'address_1', 'bike_racing', 'cre_doc_workflow', 'aan_1'}",,
+978,Show all invoice status codes and the number of invoices with each status.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT invoice_status ,  count(*) FROM Invoices GROUP BY invoice_status","SELECT
+  T1.invoice_status_code,
+  COUNT(T1.invoice_number)
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code;",no such column: T1.invoice_status_code,"SELECT
+  T1.invoice_status_code,
+  COUNT(T1.invoice_number)
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code;",no such column: T1.invoice_status_code,0,"['e_commerce', 'bakery_1', 'advertising_agencies', 'online_exams', 'government_shift', 'movie_2']",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'online_exams', 'movie_2'}",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'online_exams', 'movie_2'}",,
+980,What is the invoice status code with most number of invoices.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT invoice_status FROM Invoices GROUP BY invoice_status ORDER BY count(*) DESC LIMIT 1,"SELECT
+  T1.invoice_status_code
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code
+ORDER BY
+  COUNT(T1.invoice_number) DESC
+LIMIT 1;",no such column: T1.invoice_status_code,"SELECT
+  T1.invoice_status_code
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code
+ORDER BY
+  COUNT(T1.invoice_number) DESC
+LIMIT 1;",no such column: T1.invoice_status_code,0,"['e_commerce', 'advertising_agencies', 'bakery_1', 'government_shift', 'cre_Doc_Workflow', 'restaurant_bills']",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",,
+981,Return the invoice status that has the most invoices.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,SELECT invoice_status FROM Invoices GROUP BY invoice_status ORDER BY count(*) DESC LIMIT 1,"SELECT
+  T1.invoice_status_code
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code
+ORDER BY
+  COUNT(T1.invoice_number) DESC
+LIMIT 1;",no such column: T1.invoice_status_code,"SELECT
+  T1.invoice_status_code
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code
+ORDER BY
+  COUNT(T1.invoice_number) DESC
+LIMIT 1;",no such column: T1.invoice_status_code,0,"['e_commerce', 'bakery_1', 'advertising_agencies', 'cre_Doc_Workflow', 'restaurant_bills', 'government_shift', 'university_rank']",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'university_rank', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'university_rank', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",,
+984,List all meeting type codes and details.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT meeting_type ,  other_details FROM meetings","SELECT
+  T1.Service_ID,
+  T1.Service_Details
+FROM Services AS T1;",no such table: Services,"SELECT
+  T1.Service_ID,
+  T1.Service_Details
+FROM Services AS T1;",no such table: Services,0,"['movie_2', 'aan_1', 'government_shift', 'boat_1', 'tv_shows', 'car_racing', 'cre_Doc_Workflow', 'region_building']",False,government_shift,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'car_racing', 'region_building', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",False,government_shift,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'car_racing', 'region_building', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",,
+985,What are all meeting types and other details?,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT meeting_type ,  other_details FROM meetings","SELECT
+  T1.process_name,
+  T1.process_description,
+  T1.other_details
+FROM Business_Processes AS T1;",no such table: Business_Processes,"SELECT
+  T1.process_name,
+  T1.process_description,
+  T1.other_details
+FROM Business_Processes AS T1;",no such table: Business_Processes,0,"['movie_2', 'aan_1', 'government_shift', 'region_building', 'tv_shows', 'boat_1', 'cre_Doc_Workflow']",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'region_building', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'region_building', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",,
+986,Show all meeting outcomes and purposes.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT meeting_outcome ,  purpose_of_meeting FROM meetings","SELECT
+  T2.process_outcome_description,
+  T3.process_description
+FROM Documents_Processes AS T1
+JOIN Process_Outcomes AS T2
+  ON T1.process_outcome_code = T2.process_outcome_code
+JOIN Business_Processes AS T3
+  ON T1.process_id = T3.process_id;",no such table: Documents_Processes,"SELECT
+  T2.process_outcome_description,
+  T3.process_description
+FROM Documents_Processes AS T1
+JOIN Process_Outcomes AS T2
+  ON T1.process_outcome_code = T2.process_outcome_code
+JOIN Business_Processes AS T3
+  ON T1.process_id = T3.process_id;",no such table: Documents_Processes,0,"['online_exams', 'government_shift', 'aan_1', 'movie_2', 'cre_Doc_Workflow', 'boat_1', 'car_racing']",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'online_exams', 'car_racing', 'movie_2', 'boat_1', 'aan_1'}",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'online_exams', 'car_racing', 'movie_2', 'boat_1', 'aan_1'}",,
+987,What are all meeting outcomes and purposes?,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Gentle,"SELECT meeting_outcome ,  purpose_of_meeting FROM meetings","SELECT DISTINCT
+  T3.process_outcome_description,
+  T2.process_name
+FROM Documents_Processes AS T1
+INNER JOIN Business_Processes AS T2
+  ON T1.process_id = T2.process_id
+INNER JOIN Process_Outcomes AS T3
+  ON T1.process_outcome_code = T3.process_outcome_code;",no such table: Documents_Processes,"SELECT DISTINCT
+  T3.process_outcome_description,
+  T2.process_name
+FROM Documents_Processes AS T1
+INNER JOIN Business_Processes AS T2
+  ON T1.process_id = T2.process_id
+INNER JOIN Process_Outcomes AS T3
+  ON T1.process_outcome_code = T3.process_outcome_code;",no such table: Documents_Processes,0,"['aan_1', 'online_exams', 'government_shift', 'cre_Doc_Workflow', 'movie_2', 'car_racing', 'boat_1']",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'online_exams', 'car_racing', 'movie_2', 'boat_1', 'aan_1'}",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'online_exams', 'car_racing', 'movie_2', 'boat_1', 'aan_1'}",,
+1,"What are the ids, first and last names of the customers who have ordered more than twice and have bought at least 3 items?",e_commerce,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.customer_id HAVING count(*)  >  2 INTERSECT SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id GROUP BY T1.customer_id HAVING count(*)  >= 3","SELECT
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+FROM customers AS T1
+JOIN receipts AS T2
+  ON T1.Id = T2.CustomerId
+JOIN items AS T3
+  ON T2.ReceiptNumber = T3.Receipt
+GROUP BY
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+HAVING
+  COUNT(DISTINCT T2.ReceiptNumber) > 2 AND COUNT(T3.Ordinal) >= 3;",no such table: receipts,"SELECT
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+FROM customers AS T1
+JOIN receipts AS T2
+  ON T1.Id = T2.CustomerId
+JOIN items AS T3
+  ON T2.ReceiptNumber = T3.Receipt
+GROUP BY
+  T1.Id,
+  T1.FirstName,
+  T1.LastName
+HAVING
+  COUNT(DISTINCT T2.ReceiptNumber) > 2 AND COUNT(T3.Ordinal) >= 3;",no such table: receipts,0,"['bakery_1', 'e_commerce', 'restaurant_bills']",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders'), ('e_commerce', 'customers')}","{'bakery_1', 'restaurant_bills', 'e_commerce'}",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders'), ('e_commerce', 'customers')}","{'bakery_1', 'restaurant_bills', 'e_commerce'}",,
+5,What are the dates of the earliest order and the dates of all orders with more than 1 item?,e_commerce,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT min(date_order_placed) FROM Orders UNION SELECT T1.date_order_placed FROM Orders AS T1 JOIN Order_items AS T2 ON T1.order_id  =  T2.order_id GROUP BY T1.order_id HAVING count(*)  >  1,"SELECT
+  T1.Date
+FROM receipts AS T1
+WHERE
+  T1.Date IS NOT NULL
+ORDER BY
+  SUBSTR(T1.Date, 8, 4) || '-' || CASE SUBSTR(T1.Date, 4, 3)
+    WHEN 'Jan'
+    THEN '01'
+    WHEN 'Feb'
+    THEN '02'
+    WHEN 'Mar'
+    THEN '03'
+    WHEN 'Apr'
+    THEN '04'
+    WHEN 'May'
+    THEN '05'
+    WHEN 'Jun'
+    THEN '06'
+    WHEN 'Jul'
+    THEN '07'
+    WHEN 'Aug'
+    THEN '08'
+    WHEN 'Sep'
+    THEN '09'
+    WHEN 'Oct'
+    THEN '10'
+    WHEN 'Nov'
+    THEN '11'
+    WHEN 'Dec'
+    THEN '12'
+    ELSE '99'
+  END || '-' || SUBSTR(T1.Date, 1, 2) ASC
+LIMIT 1
+UNION ALL
+SELECT
+  T1.Date
+FROM receipts AS T1
+INNER JOIN items AS T2
+  ON T1.ReceiptNumber = T2.Receipt
+WHERE
+  T1.Date IS NOT NULL
+GROUP BY
+  T1.ReceiptNumber,
+  T1.Date
+HAVING
+  COUNT(T2.Ordinal) > 1;",ORDER BY clause should come after UNION ALL not before,"SELECT
+  T1.Date
+FROM receipts AS T1
+WHERE
+  T1.Date IS NOT NULL
+ORDER BY
+  CAST(
+    SUBSTR(T1.Date, 8, 4) || '-' || CASE SUBSTR(T1.Date, 4, 3)
+      WHEN 'Jan'
+      THEN '01'
+      WHEN 'Feb'
+      THEN '02'
+      WHEN 'Mar'
+      THEN '03'
+      WHEN 'Apr'
+      THEN '04'
+      WHEN 'May'
+      THEN '05'
+      WHEN 'Jun'
+      THEN '06'
+      WHEN 'Jul'
+      THEN '07'
+      WHEN 'Aug'
+      THEN '08'
+      WHEN 'Sep'
+      THEN '09'
+      WHEN 'Oct'
+      TH10
+      WHEN 'Nov'
+      THEN '11'
+      WHEN 'Dec'
+      THEN '12'
+      ELSE '99'
+    END || '-' || SUBSTR(T1.Date, 1, 2) AS DATE
+  ) ASC
+LIMIT 1
+UNION ALL
+SELECT
+  T1.Date
+FROM receipts AS T1
+INNER JOIN items AS T2
+  ON T1.ReceiptNumber = T2.Receipt
+WHERE
+  T1.Date IS NOT NULL
+GROUP BY
+  T1.ReceiptNumber,
+  T1.Date
+HAVING
+  COUNT(T2.Ordinal) > 1;","near ""TH10"": syntax error",0,"['bakery_1', 'e_commerce', 'boat_1', 'restaurant_bills']",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders')}","{'bakery_1', 'boat_1', 'restaurant_bills', 'e_commerce'}",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'order_items'), ('e_commerce', 'orders')}","{'bakery_1', 'boat_1', 'restaurant_bills', 'e_commerce'}",,
+38,How many customers have placed any order?,e_commerce,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(DISTINCT customer_id) FROM Orders,"SELECT
+  COUNT(DISTINCT Customer_ID)
+FROM customer_order;",no such table: customer_order,"SELECT
+  COUNT(DISTINCT Customer_ID)
+FROM customer_order;",no such table: customer_order,0,"['advertising_agencies', 'restaurant_bills', 'e_commerce', 'bakery_1', 'government_shift']",True,restaurant_bills,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,restaurant_bills,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+39,How many different customers have ordered things?,e_commerce,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(DISTINCT customer_id) FROM Orders,"SELECT
+  COUNT(DISTINCT CustomerId)
+FROM receipts;",no such table: receipts,"SELECT
+  COUNT(DISTINCT CustomerId)
+FROM receipts;",no such table: receipts,0,"['bakery_1', 'restaurant_bills', 'e_commerce', 'government_shift', 'advertising_agencies']",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,bakery_1,retrieval_generation_error,"{('e_commerce', 'orders')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+139,List each gender and the corresponding number of students.,online_exams,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT Gender_MFU ,  COUNT(*) FROM Students GROUP BY Gender_MFU","SELECT
+  T1.Sex,
+  COUNT(T1.StuID)
+FROM Student AS T1
+WHERE
+  T1.Sex IS NOT NULL
+GROUP BY
+  T1.Sex;",no such table: Student,"SELECT
+  T1.Sex,
+  COUNT(T1.StuID)
+FROM Student AS T1
+WHERE
+  T1.Sex IS NOT NULL
+GROUP BY
+  T1.Sex;",no such table: Student,0,"['address_1', 'university_rank', 'institution_sports', 'online_exams']",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'online_exams', 'institution_sports'}",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'online_exams', 'institution_sports'}",,
+141,"List the last names of the students whose gender is ""F"" or ""M"".",online_exams,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT Last_Name FROM Students WHERE Gender_MFU  =  ""F"" OR Gender_MFU  =  ""M""",SELECT LName FROM Student WHERE Sex = 'F' OR Sex = 'M';,no such table: Student,SELECT LName FROM Student;,no such table: Student,0,"['address_1', 'university_rank', 'online_exams', 'institution_sports']",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'online_exams', 'institution_sports'}",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'university_rank', 'online_exams', 'institution_sports'}",,
+142,"Which students identify their gender as ""F"" or ""M""? Give me their last names.",online_exams,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT Last_Name FROM Students WHERE Gender_MFU  =  ""F"" OR Gender_MFU  =  ""M""","SELECT LName FROM Student WHERE Sex IN ('F', 'M')",no such table: Student,"SELECT LName
+FROM Student
+WHERE Sex IN ('F', 'M');",no such table: Student,0,"['address_1', 'online_exams', 'university_rank', 'institution_sports']",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'online_exams', 'university_rank', 'institution_sports'}",True,address_1,retrieval_generation_error,"{('online_exams', 'students')}","{'address_1', 'online_exams', 'university_rank', 'institution_sports'}",,
+191,List details of all the channel in alphabetical order .,government_shift,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,select channel_details from channels order by channel_details,"SELECT
+  T1.Channel_ID,
+  T1.Name,
+  T1.Analogue_terrestrial_channel,
+  T1.Digital_terrestrial_channel,
+  T1.Internet
+FROM bbc_channels.channel AS T1
+ORDER BY
+  T1.Name;",no such table: bbc_channels.channel,"SELECT
+  T1.Channel_ID,
+  T1.Name,
+  T1.Analogue_terrestrial_channel,
+  T1.Digital_terrestrial_channel,
+  T1.Internet
+FROM bbc_channels.channel AS T1
+ORDER BY
+  T1.Name;",no such table: bbc_channels.channel,0,"['bbc_channels', 'tv_shows', 'movie_2', 'aan_1', 'advertising_agencies']",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'movie_2', 'bbc_channels', 'aan_1'}",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'movie_2', 'bbc_channels', 'aan_1'}",,
+192,What is the list of channel details ordered alphabetically ?,government_shift,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,select channel_details from channels order by channel_details,"SELECT
+  Channel_ID,
+  Name,
+  Analogue_terrestrial_channel,
+  Digital_terrestrial_channel,
+  Internet
+FROM channel
+WHERE
+  Name IS NOT NULL
+ORDER BY
+  Name;",no such table: channel,"SELECT
+  Channel_ID,
+  Name,
+  Analogue_terrestrial_channel,
+  Digital_terrestrial_channel,
+  Internet
+FROM channel
+WHERE
+  Name IS NOT NULL
+ORDER BY
+  Name;",no such table: channel,0,"['tv_shows', 'bbc_channels', 'movie_2', 'advertising_agencies', 'aan_1']",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'movie_2', 'bbc_channels', 'aan_1'}",False,bbc_channels,retrieval_error,"{('government_shift', 'channels')}","{'tv_shows', 'advertising_agencies', 'movie_2', 'bbc_channels', 'aan_1'}",,
+211,"Find all the customers whose name contains ""Kutch"".",government_shift,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT customer_details FROM customers WHERE customer_details LIKE ""%Kutch%""",SELECT Name FROM customer WHERE Name LIKE '%Kutch%',no such table: customer,"SELECT CONCAT(T1.customer_first_name, ' ', T1.customer_last_name) AS Name
+FROM Customers AS T1
+WHERE CONCAT(T1.customer_first_name, ' ', T1.customer_last_name) LIKE '%Kutch%';",no such column: T1.customer_first_name,0,"['bakery_1', 'restaurant_bills', 'e_commerce', 'advertising_agencies']",False,restaurant_bills,retrieval_error,"{('government_shift', 'customers')}","{'advertising_agencies', 'bakery_1', 'restaurant_bills', 'e_commerce'}",False,e_commerce,retrieval_error,"{('government_shift', 'customers')}","{'advertising_agencies', 'bakery_1', 'restaurant_bills', 'e_commerce'}",,
+212,"What are the details of the customers who have ""Kutch"" in part of their details?",government_shift,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT customer_details FROM customers WHERE customer_details LIKE ""%Kutch%""","SELECT
+  T1.*
+FROM Customers AS T1
+WHERE
+  (
+    T1.gender_code IS NOT NULL AND T1.gender_code LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_first_name IS NOT NULL AND T1.customer_first_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_middle_initial IS NOT NULL AND T1.customer_middle_initial LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_last_name IS NOT NULL AND T1.customer_last_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.email_address IS NOT NULL AND T1.email_address LIKE '%Kutch%'
+  )
+  OR (
+    T1.login_name IS NOT NULL AND T1.login_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.login_password IS NOT NULL AND T1.login_password LIKE '%Kutch%'
+  )
+  OR (
+    T1.phone_number IS NOT NULL AND T1.phone_number LIKE '%Kutch%'
+  )
+  OR (
+    T1.address_line_1 IS NOT NULL AND T1.address_line_1 LIKE '%Kutch%'
+  )
+  OR (
+    T1.town_city IS NOT NULL AND T1.town_city LIKE '%Kutch%'
+  )
+  OR (
+    T1.county IS NOT NULL AND T1.county LIKE '%Kutch%'
+  )
+  OR (
+    T1.country IS NOT NULL AND T1.country LIKE '%Kutch%'
+  );",no such column: T1.gender_code,"SELECT
+  T1.*
+FROM Customers AS T1
+WHERE
+  (
+    T1.customer_first_name IS NOT NULL AND T1.customer_first_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.customer_last_name IS NOT NULL AND T1.customer_last_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.email_address IS NOT NULL AND T1.email_address LIKE '%Kutch%'
+  )
+  OR (
+    T1.login_name IS NOT NULL AND T1.login_name LIKE '%Kutch%'
+  )
+  OR (
+    T1.address_line_1 IS NOT NULL AND T1.address_line_1 LIKE '%Kutch%'
+  )
+  OR (
+    T1.town_city IS NOT NULL AND T1.town_city LIKE '%Kutch%'
+  )
+  OR (
+    T1.county IS NOT NULL AND T1.county LIKE '%Kutch%'
+  );",no such column: T1.customer_first_name,0,"['bakery_1', 'e_commerce', 'restaurant_bills', 'address_1', 'government_shift']",True,e_commerce,retrieval_generation_error,"{('government_shift', 'customers')}","{'e_commerce', 'address_1', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('government_shift', 'customers')}","{'e_commerce', 'address_1', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+232,Count the number of customers.,restaurant_bills,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(*) FROM customer,"SELECT
+  COUNT(*)
+FROM customers;",no such table: customers,"SELECT
+  COUNT(*)
+FROM Customers;",no such table: Customers,0,"['bakery_1', 'restaurant_bills', 'advertising_agencies', 'e_commerce', 'government_shift', 'movie_2']",True,bakery_1,retrieval_generation_error,"{('restaurant_bills', 'customer')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills', 'movie_2'}",True,bakery_1,retrieval_generation_error,"{('restaurant_bills', 'customer')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills', 'movie_2'}",,
+265,How many countries do we have?,address_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(DISTINCT country) FROM City,"SELECT
+  COUNT(Country_Id)
+FROM country;",no such table: country,"SELECT
+  COUNT(*)
+FROM country;",no such table: country,0,"['region_building', 'car_racing', 'address_1', 'institution_sports', 'government_shift']",True,car_racing,retrieval_generation_error,"{('address_1', 'city')}","{'address_1', 'government_shift', 'institution_sports', 'car_racing', 'region_building'}",True,car_racing,retrieval_generation_error,"{('address_1', 'city')}","{'address_1', 'government_shift', 'institution_sports', 'car_racing', 'region_building'}",,
+266,Count the number of coutries.,address_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(DISTINCT country) FROM City,SELECT COUNT(DISTINCT T1.Nationality) FROM customer AS T1;,no such table: customer,SELECT COUNT(DISTINCT T1.Nationality) FROM customer AS T1;,no such table: customer,0,"['bakery_1', 'region_building', 'restaurant_bills', 'movie_2', 'boat_1', 'advertising_agencies']",False,restaurant_bills,retrieval_error,"{('address_1', 'city')}","{'advertising_agencies', 'bakery_1', 'region_building', 'restaurant_bills', 'movie_2', 'boat_1'}",False,restaurant_bills,retrieval_error,"{('address_1', 'city')}","{'advertising_agencies', 'bakery_1', 'region_building', 'restaurant_bills', 'movie_2', 'boat_1'}",,
+419,How many authors do we have?,aan_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(*) FROM Author,"SELECT
+  COUNT(author_id)
+FROM aan_1.Author;",no such table: aan_1.Author,"SELECT
+  COUNT(author_id)
+FROM aan_1.Author;",no such table: aan_1.Author,0,"['aan_1', 'cre_Doc_Workflow', 'address_1', 'advertising_agencies', 'institution_sports', 'movie_2']",True,aan_1,schema_error,"{('aan_1', 'author')}","{'advertising_agencies', 'address_1', 'cre_doc_workflow', 'institution_sports', 'movie_2', 'aan_1'}",True,aan_1,schema_error,"{('aan_1', 'author')}","{'advertising_agencies', 'address_1', 'cre_doc_workflow', 'institution_sports', 'movie_2', 'aan_1'}",no such table: aan_1.Author,no such table: aan_1.Author
+510,Count the number of races.,car_road_race,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(*) FROM race,"SELECT
+  COUNT(*)
+FROM car_road_race.race;",no such table: car_road_race.race,"SELECT
+  COUNT(*)
+FROM car_road_race.race;",no such table: car_road_race.race,0,"['car_racing', 'car_road_race', 'bike_racing', 'boat_1']",True,car_road_race,schema_error,"{('car_road_race', 'race')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",True,car_road_race,schema_error,"{('car_road_race', 'race')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",no such table: car_road_race.race,no such table: car_road_race.race
+524,"What are the names of drivers, ordered descending alphabetically?",car_road_race,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT Driver_Name FROM driver ORDER BY Driver_Name DESC,"SELECT
+  Driver
+FROM driver
+ORDER BY
+  Driver DESC;",no such column: Driver,"SELECT
+  car_racing.driver.Driver
+FROM car_racing.driver
+ORDER BY
+  car_racing.driver.Driver DESC;",no such table: car_racing.driver,0,"['car_racing', 'car_road_race', 'boat_1', 'bike_racing', 'advertising_agencies']",True,car_racing,retrieval_generation_error,"{('car_road_race', 'driver')}","{'car_road_race', 'advertising_agencies', 'bike_racing', 'car_racing', 'boat_1'}",True,car_racing,retrieval_generation_error,"{('car_road_race', 'driver')}","{'car_road_race', 'advertising_agencies', 'bike_racing', 'car_racing', 'boat_1'}",,
+539,List the most common type of engine used by drivers.,car_road_race,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT Engine FROM driver GROUP BY Engine ORDER BY COUNT(*) DESC LIMIT 1,"SELECT
+  T1.Engine
+FROM car_road_race.driver AS T1
+WHERE
+  T1.Engine IS NOT NULL
+GROUP BY
+  T1.Engine
+ORDER BY
+  COUNT(T1.Engine) DESC
+LIMIT 1;",no such table: car_road_race.driver,"SELECT
+  T1.Engine
+FROM car_road_race.driver AS T1
+WHERE
+  T1.Engine IS NOT NULL
+GROUP BY
+  T1.Engine
+ORDER BY
+  COUNT(T1.Engine) DESC
+LIMIT 1;",no such table: car_road_race.driver,0,"['car_road_race', 'car_racing', 'boat_1', 'bike_racing']",True,car_road_race,schema_error,"{('car_road_race', 'driver')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",True,car_road_race,schema_error,"{('car_road_race', 'driver')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",no such table: car_road_race.driver,no such table: car_road_race.driver
+547,Find the teams that won more than once.,car_road_race,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT Winning_team FROM race GROUP BY Winning_team HAVING count(*)  >  1,"SELECT
+  T1.Team
+FROM institution AS T1
+INNER JOIN Championship AS T2
+  ON T1.Institution_ID = T2.Institution_ID
+WHERE
+  T2.Number_of_Championships IS NOT NULL AND T2.Number_of_Championships > 1;",no such table: institution,"SELECT
+  T1.Team
+FROM institution AS T1
+INNER JOIN Championship AS T2
+  ON T1.Institution_ID = T2.Institution_ID
+WHERE
+  T2.Number_of_Championships IS NOT NULL /* Exclude NULL values from the sum */
+GROUP BY
+  T1.Team
+HAVING
+  SUM(T2.Number_of_Championships) > 1;",no such table: institution,0,"['institution_sports', 'car_racing', 'university_rank', 'car_road_race', 'boat_1', 'tv_shows']",True,institution_sports,retrieval_generation_error,"{('car_road_race', 'race')}","{'car_road_race', 'university_rank', 'institution_sports', 'car_racing', 'tv_shows', 'boat_1'}",True,institution_sports,retrieval_generation_error,"{('car_road_race', 'race')}","{'car_road_race', 'university_rank', 'institution_sports', 'car_racing', 'tv_shows', 'boat_1'}",,
+600,What is the item that was bought the least number of times?,bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT item FROM items GROUP BY item ORDER BY count(*) LIMIT 1,"SELECT
+  T2.product_name
+FROM Order_Items AS T1
+INNER JOIN Products AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T2.product_name
+ORDER BY
+  COUNT(T1.product_id) ASC
+LIMIT 1;",no such table: Order_Items,"SELECT
+  T2.product_name
+FROM Order_Items AS T1
+INNER JOIN Products AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T2.product_name
+ORDER BY
+  COUNT(T1.product_id) ASC
+LIMIT 1;",no such table: Order_Items,0,"['e_commerce', 'bakery_1', 'video_game', 'restaurant_bills', 'bike_racing', 'boat_1']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills', 'boat_1'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills', 'boat_1'}",,
+601,Which item was bought the fewest times?,bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT item FROM items GROUP BY item ORDER BY count(*) LIMIT 1,"SELECT
+  T1.product_name
+FROM Products AS T1
+JOIN Order_Items AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T1.product_id
+ORDER BY
+  COUNT(T2.product_id) ASC
+LIMIT 1;",no such table: Products,"SELECT
+  T1.product_name
+FROM Products AS T1
+LEFT JOIN Order_Items AS T2
+  ON T1.product_id = T2.product_id
+GROUP BY
+  T1.product_id, T1.product_name
+ORDER BY
+  COUNT(T2.product_id) ASC
+LIMIT 1;",no such table: Products,0,"['e_commerce', 'bakery_1', 'video_game', 'bike_racing', 'restaurant_bills']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items')}","{'e_commerce', 'bike_racing', 'bakery_1', 'video_game', 'restaurant_bills'}",,
+647,"Give the customer id of the customer that made the most purchases, as well as the number of purchases made.",bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT CustomerId ,  count(*) FROM receipts GROUP BY CustomerId ORDER BY count(*) DESC LIMIT 1","SELECT
+  T1.customer_id,
+  COUNT(T1.order_id) AS num_purchases
+FROM Orders AS T1
+GROUP BY
+  T1.customer_id
+ORDER BY
+  num_purchases DESC
+LIMIT 1;",no such table: Orders,"SELECT
+  T1.customer_id,
+  COUNT(T1.order_id) AS num_purchases
+FROM Orders AS T1
+GROUP BY
+  T1.customer_id
+ORDER BY
+  num_purchases DESC
+LIMIT 1;",no such table: Orders,0,"['bakery_1', 'e_commerce', 'restaurant_bills']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'receipts')}","{'bakery_1', 'restaurant_bills', 'e_commerce'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'receipts')}","{'bakery_1', 'restaurant_bills', 'e_commerce'}",,
+668,Find the ids of customers who have spent more than 150 dollars in total.,bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT T3.CustomerId FROM goods AS T1 JOIN items AS T2 ON T1.id  =  T2.item JOIN receipts AS T3 ON T2.receipt  =  T3.ReceiptNumber GROUP BY T3.CustomerId HAVING sum(T1.price)  >  150,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,0,"['restaurant_bills', 'bakery_1', 'e_commerce', 'advertising_agencies', 'government_shift']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+669,What are the ids of customers who have spent over 150 dollars in total?,bakery_1,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT T3.CustomerId FROM goods AS T1 JOIN items AS T2 ON T1.id  =  T2.item JOIN receipts AS T3 ON T2.receipt  =  T3.ReceiptNumber GROUP BY T3.CustomerId HAVING sum(T1.price)  >  150,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+INNER JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+WHERE
+  T4.product_price IS NOT NULL
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,"SELECT
+  T1.customer_id
+FROM Customers AS T1
+INNER JOIN Orders AS T2
+  ON T1.customer_id = T2.customer_id
+INNER JOIN Order_Items AS T3
+  ON T2.order_id = T3.order_id
+INNER JOIN Products AS T4
+  ON T3.product_id = T4.product_id
+GROUP BY
+  T1.customer_id
+HAVING
+  SUM(T4.product_price) > 150;",no such table: Orders,0,"['bakery_1', 'e_commerce', 'restaurant_bills', 'advertising_agencies', 'government_shift']",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('bakery_1', 'items'), ('bakery_1', 'receipts'), ('bakery_1', 'goods')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'restaurant_bills'}",,
+689,Find the highest and lowest points of drivers.,car_racing,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT max(Points) ,  min(Points) FROM driver","SELECT T1.Points FROM driver AS T1 WHERE T1.Points IS NOT NULL AND T1.Points GLOB '[0-9]*' ORDER BY CAST(T1.Points AS INTEGER) DESC LIMIT 1
+UNION ALL
+SELECT T1.Points FROM driver AS T1 WHERE T1.Points IS NOT NULL AND T1.Points GLOB '[0-9]*' ORDER BY CAST(T1.Points AS INTEGER) ASC LIMIT 1;",ORDER BY clause should come after UNION ALL not before,"SELECT
+  MAX(CAST(T1.Points AS INTEGER)) AS highest_points,
+  MIN(CAST(T1.Points AS INTEGER)) AS lowest_points
+FROM driver AS T1
+WHERE T1.Points IS NOT NULL AND T1.Points GLOB '[0-9]*';","Result mismatch:
+gold=[('185', '134')]
+generated=[(185, 134)]",0,"['car_racing', 'car_road_race', 'boat_1', 'bike_racing']",True,car_racing,syntax_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",True,car_racing,semantic_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1', 'bike_racing'}",ORDER BY clause should come after UNION ALL not before,Successful retrieval and recorded result mismatch
+692,List all the driver names in ascending order of age.,car_racing,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT Driver FROM driver ORDER BY Age ASC,"SELECT
+  T1.Driver_Name
+FROM driver AS T1
+WHERE
+  T1.Age IS NOT NULL
+ORDER BY
+  T1.Age ASC;",no such column: T1.Driver_Name,"SELECT
+  T1.Driver_Name
+FROM driver AS T1
+ORDER BY
+  T1.Age ASC;",no such column: T1.Driver_Name,0,"['car_road_race', 'car_racing', 'boat_1']",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1'}",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1'}",,
+693,Sort the driver names by age in ascending order.,car_racing,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT Driver FROM driver ORDER BY Age ASC,"SELECT
+  Driver_Name
+FROM driver
+WHERE
+  Age IS NOT NULL
+ORDER BY
+  Age ASC;",no such column: Driver_Name,"SELECT
+  Driver_Name
+FROM driver
+ORDER BY
+  Age ASC;",no such column: Driver_Name,0,"['car_road_race', 'car_racing', 'boat_1']",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1'}",True,car_road_race,retrieval_generation_error,"{('car_racing', 'driver')}","{'car_road_race', 'car_racing', 'boat_1'}",,
+750,What are different types of affiliations of institutions and the corresponding number of institutions?,institution_sports,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT Affiliation ,  COUNT(*) FROM institution GROUP BY Affiliation","SELECT
+  T1.Affiliation,
+  COUNT(T1.University_ID)
+FROM university AS T1
+WHERE
+  T1.Affiliation IS NOT NULL
+GROUP BY
+  T1.Affiliation;",no such table: university,"SELECT
+  T_Combined.Affiliation_Type,
+  COUNT(T_Combined.Institution_ID_Combined) AS Number_of_Institutions
+FROM (
+  SELECT
+    T1.Affiliation AS Affiliation_Type,
+    T1.University_ID AS Institution_ID_Combined
+  FROM university AS T1
+  WHERE
+    T1.Affiliation IS NOT NULL
+  UNION ALL
+  SELECT
+    T2.Affiliation AS Affiliation_Type,
+    T2.Institution_ID AS Institution_ID_Combined
+  FROM institution AS T2
+  WHERE
+    T2.Affiliation IS NOT NULL
+) AS T_Combined
+GROUP BY
+  T_Combined.Affiliation_Type;",no such table: university,0,"['aan_1', 'university_rank', 'institution_sports']",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",True,"institution_sports,university_rank",cross_db_mixing_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",,
+752,What is the most common type of affiliation for institutions?,institution_sports,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT Affiliation FROM institution GROUP BY Affiliation ORDER BY COUNT(*) DESC LIMIT 1,"SELECT T1.Affiliation
+FROM university AS T1
+WHERE T1.Affiliation IS NOT NULL
+GROUP BY T1.Affiliation
+ORDER BY COUNT(*) DESC
+LIMIT 1;",no such table: university,"SELECT T1.Affiliation
+FROM institution AS T1
+WHERE T1.Affiliation IS NOT NULL
+GROUP BY T1.Affiliation
+ORDER BY COUNT(*) DESC
+LIMIT 1;",,1,"['aan_1', 'institution_sports', 'university_rank']",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",True,institution_sports,No error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",,
+753,Return the most common type of affiliation across all institutions.,institution_sports,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT Affiliation FROM institution GROUP BY Affiliation ORDER BY COUNT(*) DESC LIMIT 1,"SELECT T1.Affiliation
+FROM university AS T1
+WHERE T1.Affiliation IS NOT NULL
+GROUP BY T1.Affiliation
+ORDER BY COUNT(T1.Affiliation) DESC
+LIMIT 1;",no such table: university,"SELECT T1.Affiliation
+FROM university AS T1
+WHERE T1.Affiliation IS NOT NULL
+GROUP BY T1.Affiliation
+ORDER BY COUNT(T1.Affiliation) DESC
+LIMIT 1;",no such table: university,0,"['university_rank', 'aan_1', 'institution_sports']",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",True,university_rank,retrieval_generation_error,"{('institution_sports', 'institution')}","{'institution_sports', 'university_rank', 'aan_1'}",,
+767,What is the total number of universities located in Illinois or Ohio?,university_rank,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(*) FROM University WHERE state  =  'Illinois' OR state  =  'Ohio',"SELECT
+  COUNT(University_ID)
+FROM university_rank.university AS T1
+WHERE
+  T1.State = 'Illinois' OR T1.State = 'Ohio';",no such table: university_rank.university,"SELECT
+  COUNT(DISTINCT T1.University_ID)
+FROM university_rank.university AS T1
+WHERE
+  T1.State = 'Illinois' OR T1.State = 'Ohio';",no such table: university_rank.university,0,"['university_rank', 'institution_sports', 'address_1', 'region_building']",True,university_rank,schema_error,"{('university_rank', 'university')}","{'institution_sports', 'university_rank', 'region_building', 'address_1'}",True,university_rank,schema_error,"{('university_rank', 'university')}","{'institution_sports', 'university_rank', 'region_building', 'address_1'}",no such table: university_rank.university,no such table: university_rank.university
+770,List team name for all universities with enrollments above the average.,university_rank,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT team_name FROM University WHERE enrollment  >  (SELECT avg(enrollment) FROM University),"SELECT
+  T1.Team
+FROM institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(T2.Enrollment)
+    FROM institution AS T2
+    WHERE
+      T2.Enrollment IS NOT NULL
+  ) AND T1.Enrollment IS NOT NULL;",no such table: institution,"SELECT
+  T1.Team
+FROM institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(T2.Enrollment)
+    FROM institution AS T2
+    WHERE
+      T2.Enrollment IS NOT NULL
+  ) AND T1.Enrollment IS NOT NULL;",no such table: institution,0,"['institution_sports', 'university_rank', 'aan_1', 'address_1', 'car_racing']",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",,
+771,What are the names of all teams from universities that have more people enrolled than average ?,university_rank,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,select team_name from university where enrollment  >  (select avg(enrollment) from university),SELECT Team FROM institution WHERE Enrollment > (SELECT AVG(Enrollment) FROM institution WHERE Enrollment IS NOT NULL) AND Enrollment IS NOT NULL;,no such table: institution,"SELECT
+  T1.Team
+FROM institution AS T1
+WHERE
+  T1.Enrollment > (
+    SELECT
+      AVG(T2.Enrollment)
+    FROM institution AS T2
+    WHERE
+      T2.Enrollment IS NOT NULL
+  );",no such table: institution,0,"['institution_sports', 'university_rank', 'address_1', 'aan_1', 'car_racing']",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",True,institution_sports,retrieval_generation_error,"{('university_rank', 'university')}","{'address_1', 'university_rank', 'institution_sports', 'car_racing', 'aan_1'}",,
+877,"What are the names and colleges of all players, ordered by rank of year descending?",video_game,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT Player_name ,  College FROM player ORDER BY Rank_of_the_year DESC","SELECT
+  T1.name,
+  T3.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+INNER JOIN Affiliation AS T3
+  ON T2.affiliation_id = T3.affiliation_id
+INNER JOIN Paper AS T4
+  ON T2.paper_id = T4.paper_id
+WHERE
+  T1.name IS NOT NULL AND T3.name IS NOT NULL AND T4.year IS NOT NULL
+ORDER BY
+  T4.year DESC;",no such table: Author,"SELECT
+  T1.name,
+  T3.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+INNER JOIN Affiliation AS T3
+  ON T2.affiliation_id = T3.affiliation_id
+INNER JOIN Paper AS T4
+  ON T2.paper_id = T4.paper_id
+ORDER BY
+  T4.year DESC;",no such table: Author,0,"['institution_sports', 'university_rank', 'aan_1', 'address_1']",False,aan_1,retrieval_error,"{('video_game', 'player')}","{'institution_sports', 'university_rank', 'address_1', 'aan_1'}",False,aan_1,retrieval_error,"{('video_game', 'player')}","{'institution_sports', 'university_rank', 'address_1', 'aan_1'}",,
+902,How many authors do we have?,cre_Doc_Workflow,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT count(*) FROM Authors,"SELECT
+  COUNT(author_id)
+FROM Author;",no such table: Author,"SELECT
+  COUNT(*)
+FROM Author;",no such table: Author,0,"['aan_1', 'cre_Doc_Workflow', 'address_1', 'advertising_agencies', 'institution_sports', 'movie_2']",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'advertising_agencies', 'address_1', 'cre_doc_workflow', 'institution_sports', 'movie_2', 'aan_1'}",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'advertising_agencies', 'address_1', 'cre_doc_workflow', 'institution_sports', 'movie_2', 'aan_1'}",,
+903,Show all author names.,cre_Doc_Workflow,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT author_name FROM Authors,SELECT T1.name FROM Author AS T1,no such table: Author,"SELECT
+  T1.name
+FROM Author AS T1;",no such table: Author,0,"['aan_1', 'cre_Doc_Workflow', 'address_1', 'boat_1', 'bbc_channels']",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'address_1', 'cre_doc_workflow', 'bbc_channels', 'boat_1', 'aan_1'}",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'authors')}","{'address_1', 'cre_doc_workflow', 'bbc_channels', 'boat_1', 'aan_1'}",,
+914,What is the name of the author with most number of documents?,cre_Doc_Workflow,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT author_name FROM Documents GROUP BY author_name ORDER BY count(*) DESC LIMIT 1,"SELECT
+  T1.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+GROUP BY
+  T1.author_id
+ORDER BY
+  COUNT(T2.paper_id) DESC
+LIMIT 1;",no such table: Author,"SELECT
+  T1.name
+FROM Author AS T1
+INNER JOIN Author_list AS T2
+  ON T1.author_id = T2.author_id
+GROUP BY
+  T1.author_id
+ORDER BY
+  COUNT(T2.paper_id) DESC
+LIMIT 1;",no such table: Author,0,"['aan_1', 'cre_Doc_Workflow', 'address_1', 'car_road_race', 'bike_racing']",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'documents')}","{'car_road_race', 'address_1', 'bike_racing', 'cre_doc_workflow', 'aan_1'}",True,aan_1,retrieval_generation_error,"{('cre_doc_workflow', 'documents')}","{'car_road_race', 'address_1', 'bike_racing', 'cre_doc_workflow', 'aan_1'}",,
+978,Show all invoice status codes and the number of invoices with each status.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT invoice_status ,  count(*) FROM Invoices GROUP BY invoice_status","SELECT
+  T1.invoice_status_code,
+  COUNT(T1.invoice_number)
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code;",no such column: T1.invoice_status_code,"SELECT
+  T1.invoice_status_code,
+  COUNT(T1.invoice_number)
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code;",no such column: T1.invoice_status_code,0,"['e_commerce', 'bakery_1', 'advertising_agencies', 'online_exams', 'government_shift', 'movie_2']",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'online_exams', 'movie_2'}",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'online_exams', 'movie_2'}",,
+980,What is the invoice status code with most number of invoices.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT invoice_status FROM Invoices GROUP BY invoice_status ORDER BY count(*) DESC LIMIT 1,"SELECT
+  T1.invoice_status_code
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code
+ORDER BY
+  COUNT(T1.invoice_number) DESC
+LIMIT 1;",no such column: T1.invoice_status_code,"SELECT
+  T1.invoice_status_code
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code
+ORDER BY
+  COUNT(T1.invoice_number) DESC
+LIMIT 1;",no such column: T1.invoice_status_code,0,"['e_commerce', 'advertising_agencies', 'bakery_1', 'government_shift', 'cre_Doc_Workflow', 'restaurant_bills']",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",,
+981,Return the invoice status that has the most invoices.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,SELECT invoice_status FROM Invoices GROUP BY invoice_status ORDER BY count(*) DESC LIMIT 1,"SELECT
+  T1.invoice_status_code
+FROM Invoices AS T1
+GROUP BY
+  T1.invoice_status_code
+ORDER BY
+  COUNT(T1.invoice_number) DESC
+LIMIT 1;",no such column: T1.invoice_status_code,"SELECT
+  invoice_status_code
+FROM Invoices
+GROUP BY
+  invoice_status_code
+ORDER BY
+  COUNT(invoice_number) DESC
+LIMIT 1;",no such column: invoice_status_code,0,"['e_commerce', 'bakery_1', 'advertising_agencies', 'cre_Doc_Workflow', 'restaurant_bills', 'government_shift', 'university_rank']",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'university_rank', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",True,e_commerce,retrieval_generation_error,"{('advertising_agencies', 'invoices')}","{'advertising_agencies', 'e_commerce', 'government_shift', 'university_rank', 'bakery_1', 'cre_doc_workflow', 'restaurant_bills'}",,
+984,List all meeting type codes and details.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT meeting_type ,  other_details FROM meetings","SELECT
+  T1.Service_ID,
+  T1.Service_Details
+FROM Services AS T1;",no such table: Services,"SELECT
+  T1.Service_ID,
+  T1.Service_Details
+FROM Services AS T1;",no such table: Services,0,"['movie_2', 'aan_1', 'government_shift', 'boat_1', 'tv_shows', 'car_racing', 'cre_Doc_Workflow', 'region_building']",False,government_shift,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'car_racing', 'region_building', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",False,government_shift,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'car_racing', 'region_building', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",,
+985,What are all meeting types and other details?,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT meeting_type ,  other_details FROM meetings","SELECT
+  T1.process_name,
+  T1.process_description,
+  T1.other_details
+FROM Business_Processes AS T1;",no such table: Business_Processes,"SELECT DISTINCT
+  T1.process_name,
+  T1.process_description,
+  T1.other_details
+FROM Business_Processes AS T1;",no such table: Business_Processes,0,"['movie_2', 'aan_1', 'government_shift', 'region_building', 'tv_shows', 'boat_1', 'cre_Doc_Workflow']",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'region_building', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'region_building', 'movie_2', 'tv_shows', 'boat_1', 'aan_1'}",,
+986,Show all meeting outcomes and purposes.,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT meeting_outcome ,  purpose_of_meeting FROM meetings","SELECT
+  T2.process_outcome_description,
+  T3.process_description
+FROM Documents_Processes AS T1
+JOIN Process_Outcomes AS T2
+  ON T1.process_outcome_code = T2.process_outcome_code
+JOIN Business_Processes AS T3
+  ON T1.process_id = T3.process_id;",no such table: Documents_Processes,"SELECT
+  T2.process_outcome_description,
+  T3.process_description
+FROM Documents_Processes AS T1
+JOIN Process_Outcomes AS T2
+  ON T1.process_outcome_code = T2.process_outcome_code
+JOIN Business_Processes AS T3
+  ON T1.process_id = T3.process_id;",no such table: Documents_Processes,0,"['online_exams', 'government_shift', 'aan_1', 'movie_2', 'cre_Doc_Workflow', 'boat_1', 'car_racing']",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'online_exams', 'car_racing', 'movie_2', 'boat_1', 'aan_1'}",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'online_exams', 'car_racing', 'movie_2', 'boat_1', 'aan_1'}",,
+987,What are all meeting outcomes and purposes?,advertising_agencies,SPIDER,TEST,docaug_context_entity,DIN-SQL Generic,"SELECT meeting_outcome ,  purpose_of_meeting FROM meetings","SELECT DISTINCT
+  T3.process_outcome_description,
+  T2.process_name
+FROM Documents_Processes AS T1
+INNER JOIN Business_Processes AS T2
+  ON T1.process_id = T2.process_id
+INNER JOIN Process_Outcomes AS T3
+  ON T1.process_outcome_code = T3.process_outcome_code;",no such table: Documents_Processes,"SELECT DISTINCT
+  T3.process_outcome_description,
+  T2.process_name
+FROM Documents_Processes AS T1
+INNER JOIN Business_Processes AS T2
+  ON T1.process_id = T2.process_id
+INNER JOIN Process_Outcomes AS T3
+  ON T1.process_outcome_code = T3.process_outcome_code;",no such table: Documents_Processes,0,"['aan_1', 'online_exams', 'government_shift', 'cre_Doc_Workflow', 'movie_2', 'car_racing', 'boat_1']",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'online_exams', 'car_racing', 'movie_2', 'boat_1', 'aan_1'}",False,cre_Doc_Workflow,retrieval_error,"{('advertising_agencies', 'meetings')}","{'government_shift', 'cre_doc_workflow', 'online_exams', 'car_racing', 'movie_2', 'boat_1', 'aan_1'}",,

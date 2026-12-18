@@ -1,0 +1,16 @@
+type,error,Naive_DEV,Naive_TEST,DOCRAG_DEV,DOCRAG_TEST,Context_DEV,Context_TEST,Entity_DEV,Entity_TEST,Both_DEV,Both_TEST,Fusion_DEV,Fusion_TEST
+H1,Result mismatch,8,33,0,0,0,0,0,0,0,0,0,0
+H1,No such table,23,19,0,0,0,0,0,0,0,0,0,0
+H1,No such column,8,20,0,0,0,0,0,0,0,0,0,0
+H1,Other,1,1,0,0,0,0,0,0,0,0,0,0
+H2,Result mismatch,3,22,0,1,0,0,0,0,0,1,0,0
+H2,No such table,24,23,29,30,17,16,17,14,10,9,4,5
+H2,No such column,2,19,0,1,0,0,0,0,0,0,0,0
+H2,Syntax error,0,1,0,0,0,0,0,0,0,0,0,0
+H2,Other,2,1,2,1,0,0,0,0,0,0,0,0
+H3,Result mismatch,0,0,0,0,0,0,0,0,0,0,0,1
+H3,No such table,3,13,10,21,12,24,10,23,8,22,11,36
+H3,No such column,0,4,0,3,0,4,0,4,0,7,0,5
+H3,Other,0,0,0,1,0,0,0,2,0,1,0,0
+H4,No such table,12,11,0,0,0,0,0,0,0,0,0,0
+Total,All,86,167,41,58,29,44,27,43,18,40,15,47
