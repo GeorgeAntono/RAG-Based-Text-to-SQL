@@ -47,7 +47,11 @@ python reproduce.py --out my-results
 - [Repair observations](results/paired_repair.csv) contain four methods on 392 matched cases. [Mean ranks](results/repair_cd_average_ranks.csv), [Friedman test](results/repair_friedman_summary.csv) and the [pairwise plot](results/repair_pairwise_mcnemar.pdf) supplement Table 11.
 - [Database disambiguation](results/disambiguation.csv) and [results by mode](results/by_mode.csv) report a separate diagnostic evaluation.
 
-## Software citation
+## How to cite
 
-Georgios Antonopoulos authored the replication code. [CITATION.cff](CITATION.cff) provides the software citation. Cite the research article separately using its published author list.
+If you use this replication package, please cite the research article.
+
+> Georgios Antonopoulos, Indika Kumara, Geert Monsieur, Georgios Manias, Damian Andrew Tamburri, and Willem-Jan van den Heuvel. *RAG-Based Text-to-SQL: A Study on Retrieval and Repair Strategies*.
+
+The article is the preferred citation in [CITATION.cff](CITATION.cff).
 

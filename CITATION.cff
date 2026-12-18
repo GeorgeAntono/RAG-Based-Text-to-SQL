@@ -1,7 +1,23 @@
 cff-version: 1.2.0
-message: "Please cite this software separately from the research article."
+message: "If you use this replication package, please cite the research article listed below."
 title: "RAG-Based Text-to-SQL: Retrieval and repair replication code"
 type: software
 authors:
   - family-names: "Antonopoulos"
     given-names: "Georgios"
+preferred-citation:
+  type: article
+  title: "RAG-Based Text-to-SQL: A Study on Retrieval and Repair Strategies"
+  authors:
+    - family-names: "Antonopoulos"
+      given-names: "Georgios"
+    - family-names: "Kumara"
+      given-names: "Indika"
+    - family-names: "Monsieur"
+      given-names: "Geert"
+    - family-names: "Manias"
+      given-names: "Georgios"
+    - family-names: "Tamburri"
+      given-names: "Damian Andrew"
+    - family-names: "van den Heuvel"
+      given-names: "Willem-Jan"
